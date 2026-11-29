@@ -3,28 +3,65 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Result Tracker</title>
+    <title>Smart Student Tracker & Portal</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            padding: 15px;
-            background-color: #f4f4f9;
-            color: #333;
+        :root {
+            --primary: #2c3e50;
+            --secondary: #27ae60;
+            --bg: #f4f4f9;
         }
-        h2 { color: #2c3e50; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 15px;
+            background-color: var(--bg);
+            color: #333;
+            margin: 0;
+        }
+        
+        /* Tabs Styling */
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            background: #e2e8f0;
+            color: #475569;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* Content Sections */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Common Styles */
+        h2 { color: var(--primary); margin-top: 0; }
         .stats {
             background: #fff;
-            padding: 10px;
+            padding: 15px;
             margin-bottom: 15px;
-            border-radius: 5px;
+            border-radius: 8px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
             display: flex;
-            gap: 20px;
+            justify-content: space-between;
         }
         .form-group {
             background: #fff;
             padding: 15px;
-            border-radius: 5px;
+            border-radius: 8px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
             margin-bottom: 15px;
         }
@@ -34,25 +71,25 @@
             flex-wrap: wrap;
             margin-bottom: 10px;
         }
-        .input-row > * {
-            flex: 1;
-            min-width: 120px;
-        }
+        .input-row > * { flex: 1; min-width: 120px; }
         input, select, button {
             padding: 10px;
             border: 1px solid #ccc;
             border-radius: 4px;
             box-sizing: border-box;
+            font-size: 14px;
         }
         button {
-            background-color: #27ae60;
+            background-color: var(--secondary);
             color: white;
             font-weight: bold;
             border: none;
             cursor: pointer;
             width: 100%;
+            transition: 0.2s;
         }
         button:hover { background-color: #219653; }
+        
         .file-upload {
             background-color: #3498db;
             color: white;
@@ -67,7 +104,7 @@
         }
         .file-upload input[type="file"] { display: none; }
         .file-upload:hover { background-color: #2980b9; }
-        
+
         /* Table Styles */
         .table-container { overflow-x: auto; }
         table {
@@ -77,82 +114,153 @@
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
             min-width: 800px;
         }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 10px;
-            text-align: center;
-            font-size: 14px;
-        }
-        th {
-            background-color: #2c3e50;
-            color: white;
-        }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+        th { background-color: var(--primary); color: white; }
         th.group-header { background-color: #34495e; }
+        
         .remark-excellent { color: #27ae60; font-weight: bold; }
         .remark-good { color: #f39c12; font-weight: bold; }
         .remark-fail { color: #e74c3c; font-weight: bold; }
+
+        /* Student Portal Styles */
+        .student-search {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .student-search input {
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 10px;
+            padding: 12px;
+            font-size: 16px;
+        }
+        .result-card {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+            display: none;
+            border-top: 5px solid var(--primary);
+        }
+        .result-card h3 { margin-top: 0; color: var(--primary); text-align: center; }
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .result-item {
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+        .result-item span { display: block; font-size: 12px; color: #64748b; margin-bottom: 4px; }
+        .result-item strong { font-size: 18px; color: var(--primary); }
+        .full-width { grid-column: span 2; }
     </style>
 </head>
 <body>
 
-    <h2>Student Result Tracker</h2>
-
-    <div class="stats">
-        <p><strong>ጠቅላላ ተማሪዎች:</strong> <span id="totalStudents">0</span></p>
-        <p><strong>የክፍሉ አማካይ:</strong> <span id="classAvg">0</span></p>
+    <!-- TABS -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('adminTab')">📊 አስተዳዳሪ (Tracker)</button>
+        <button class="tab-btn" onclick="switchTab('studentTab')">🎓 ተማሪ (Student Portal)</button>
     </div>
 
-    <div class="form-group">
-        <!-- CSV Upload -->
-        <label class="file-upload">
-            📁 CSV ፋይል ጫን (Name, Sex, Sub1, Sub2, Sub3)
-            <input type="file" id="fileInput" accept=".csv" onchange="handleFileUpload(event)">
-        </label>
+    <!-- ========================================== -->
+    <!-- ADMIN TAB -->
+    <!-- ========================================== -->
+    <div id="adminTab" class="tab-content active">
+        <h2>Student Result Tracker (Admin)</h2>
 
-        <!-- Manual Input -->
-        <div class="input-row">
-            <input type="text" id="studentName" placeholder="ስም (Name)">
-            <select id="studentSex">
-                <option value="M">ወንድ (M)</option>
-                <option value="F">ሴት (F)</option>
-            </select>
+        <div class="stats">
+            <p><strong>ጠቅላላ ተማሪዎች:</strong> <span id="totalStudents">0</span></p>
+            <p><strong>የክፍሉ አማካይ:</strong> <span id="classAvg">0</span></p>
+            <button onclick="clearAllData()" style="background:#e74c3c; width:auto; padding: 5px 15px; font-size:12px;">🗑️ ዳታ አጥፋ (Clear)</button>
         </div>
-        <div class="input-row">
-            <input type="number" id="sub1" placeholder="ትምህርት 1 (Sub1)">
-            <input type="number" id="sub2" placeholder="ትምህርት 2 (Sub2)">
-            <input type="number" id="sub3" placeholder="ትምህርት 3 (Sub3)">
+
+        <div class="form-group">
+            <label class="file-upload">
+                📁 CSV ፋይል ጫን (Name, Sex, Sub1, Sub2, Sub3)
+                <input type="file" id="fileInput" accept=".csv" onchange="handleFileUpload(event)">
+            </label>
+
+            <div class="input-row">
+                <input type="text" id="studentName" placeholder="ስም (Name)">
+                <select id="studentSex">
+                    <option value="M">ወንድ (M)</option>
+                    <option value="F">ሴት (F)</option>
+                </select>
+            </div>
+            <div class="input-row">
+                <input type="number" id="sub1" placeholder="ትምህርት 1 (Sub1)">
+                <input type="number" id="sub2" placeholder="ትምህርት 2 (Sub2)">
+                <input type="number" id="sub3" placeholder="ትምህርት 3 (Sub3)">
+            </div>
+            <button onclick="addStudent()">ውጤት መዝገብ (Add)</button>
         </div>
-        <button onclick="addStudent()">ውጤት መዝገብ (Add)</button>
+
+        <div class="table-container">
+            <table id="studentTable">
+                <thead>
+                    <tr>
+                        <th rowspan="2">Name (ስም)</th>
+                        <th rowspan="2">Sex (ፆታ)</th>
+                        <th colspan="3" class="group-header">Subjects (ትምህርቶች)</th>
+                        <th rowspan="2">Total</th>
+                        <th rowspan="2">Avg</th>
+                        <th rowspan="2">Rank</th>
+                        <th rowspan="2">Remark</th>
+                    </tr>
+                    <tr>
+                        <th>Sub1</th><th>Sub2</th><th>Sub3</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
     </div>
 
-    <div class="table-container">
-        <table id="studentTable">
-            <thead>
-                <tr>
-                    <th rowspan="2">Name (ስም)</th>
-                    <th rowspan="2">Sex (ፆታ)</th>
-                    <th colspan="3" class="group-header">Subjects (ትምህርቶች)</th>
-                    <th rowspan="2">Total</th>
-                    <th rowspan="2">Avg</th>
-                    <th rowspan="2">Rank</th>
-                    <th rowspan="2">Remark</th>
-                </tr>
-                <tr>
-                    <th>Sub1</th>
-                    <th>Sub2</th>
-                    <th>Sub3</th>
-                </tr>
-            </thead>
-            <tbody>
-                <!-- Data will be populated here -->
-            </tbody>
-        </table>
+    <!-- ========================================== -->
+    <!-- STUDENT TAB -->
+    <!-- ========================================== -->
+    <div id="studentTab" class="tab-content">
+        <h2 style="text-align: center;">🎓 የተማሪ ውጤት ማያ (Student Result Portal)</h2>
+        
+        <div class="student-search">
+            <p style="margin-bottom: 15px; color:#475569;">እባክዎ ውጤትዎን ለማየት ሙሉ ስምዎን ያስገቡ</p>
+            <input type="text" id="searchName" placeholder="ስምዎን እዚህ ይፃፉ (e.g. Abebe Kebede)">
+            <button onclick="searchStudentResult()" style="max-width: 400px; margin: 0 auto; display: block;">🔍 ውጤት ፈልግ</button>
+        </div>
+
+        <div id="studentResultCard" class="result-card">
+            <!-- Result will be injected here -->
+        </div>
     </div>
 
     <script>
-        let studentsData = [];
+        // Load data from LocalStorage on start
+        let studentsData = JSON.parse(localStorage.getItem("schoolResults")) || [];
 
-        // 1. Manually Add Student
+        // --- TAB SWITCHING ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // --- ADMIN FUNCTIONS ---
+
         function addStudent() {
             let name = document.getElementById("studentName").value.trim();
             let sex = document.getElementById("studentSex").value;
@@ -169,7 +277,6 @@
             clearInputs();
         }
 
-        // 2. Process Data (Calculate Total, Avg)
         function processAndAddData(name, sex, s1, s2, s3) {
             let total = s1 + s2 + s3;
             let avg = total / 3;
@@ -187,12 +294,11 @@
             updateTableAndStats();
         }
 
-        // 3. Update Table, Rank, and Stats
         function updateTableAndStats() {
             let tbody = document.querySelector("#studentTable tbody");
             tbody.innerHTML = "";
 
-            // Sort data by Total descending for Rank
+            // Sort for Rank calculation
             let sortedData = [...studentsData].sort((a, b) => b.total - a.total);
 
             let totalClassScore = 0;
@@ -201,6 +307,10 @@
                 let rank = index + 1;
                 let remark = getRemark(student.avg);
                 let remarkClass = getRemarkClass(student.avg);
+
+                // Store rank inside the object so we can save it
+                student.rank = rank;
+                student.remark = remark;
 
                 totalClassScore += student.avg;
 
@@ -218,6 +328,9 @@
                 tbody.innerHTML += row;
             });
 
+            // Save to LocalStorage
+            localStorage.setItem("schoolResults", JSON.stringify(studentsData));
+
             // Update Stats
             document.getElementById("totalStudents").innerText = studentsData.length;
             if (studentsData.length > 0) {
@@ -227,13 +340,12 @@
             }
         }
 
-        // 4. Calculate Remark
         function getRemark(avg) {
-            if (avg >= 90) return "Excellent (በጣም ጥሩ)";
-            if (avg >= 75) return "Very Good (በጣም ጥሩ)";
-            if (avg >= 60) return "Good (ጥሩ)";
-            if (avg >= 50) return "Pass (ያለፈ)";
-            return "Fail (ወድቋል)";
+            if (avg >= 90) return "Excellent";
+            if (avg >= 75) return "Very Good";
+            if (avg >= 60) return "Good";
+            if (avg >= 50) return "Pass";
+            return "Fail";
         }
 
         function getRemarkClass(avg) {
@@ -242,7 +354,6 @@
             return "remark-fail";
         }
 
-        // 5. Clear Inputs
         function clearInputs() {
             document.getElementById("studentName").value = "";
             document.getElementById("sub1").value = "";
@@ -250,7 +361,6 @@
             document.getElementById("sub3").value = "";
         }
 
-        // 6. Handle CSV File Upload
         function handleFileUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -265,8 +375,6 @@
                     if (line === "") continue;
 
                     let parts = line.split(",");
-                    
-                    // Assuming CSV format: Name, Sex, Sub1, Sub2, Sub3
                     if (parts.length >= 5) {
                         let name = parts[0].trim();
                         let sex = parts[1].trim().toUpperCase();
@@ -274,18 +382,85 @@
                         let s2 = parseFloat(parts[3]) || 0;
                         let s3 = parseFloat(parts[4]) || 0;
 
-                        // Skip header row if it says "Name"
-                        if (name.toLowerCase() === "name") continue;
+                        if (name.toLowerCase() === "name") continue; // Skip header
 
                         processAndAddData(name, sex, s1, s2, s3);
                     }
                 }
-                // Reset file input
                 event.target.value = "";
                 alert("ፋይሉ በተሳካ ሁኔታ ገብቷል!");
             };
             reader.readAsText(file);
         }
+
+        function clearAllData() {
+            if(confirm("እርግጠኛ ነዎት? ሁሉም ዳታ ይጠፋል።")) {
+                studentsData = [];
+                localStorage.removeItem("schoolResults");
+                updateTableAndStats();
+            }
+        }
+
+        // --- STUDENT FUNCTIONS ---
+
+        function searchStudentResult() {
+            let searchInput = document.getElementById("searchName").value.trim().toLowerCase();
+            let resultCard = document.getElementById("studentResultCard");
+
+            if (searchInput === "") {
+                alert("እባክዎ ስምዎን ያስገቡ!");
+                return;
+            }
+
+            // Find student by name (case insensitive)
+            let student = studentsData.find(s => s.name.toLowerCase() === searchInput);
+
+            if (student) {
+                resultCard.style.display = "block";
+                resultCard.innerHTML = `
+                    <h3>የ ${student.name} ውጤት</h3>
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <span>ትምህርት 1 (Sub1)</span>
+                            <strong>${student.sub1}</strong>
+                        </div>
+                        <div class="result-item">
+                            <span>ትምህርት 2 (Sub2)</span>
+                            <strong>${student.sub2}</strong>
+                        </div>
+                        <div class="result-item">
+                            <span>ትምህርት 3 (Sub3)</span>
+                            <strong>${student.sub3}</strong>
+                        </div>
+                        <div class="result-item">
+                            <span>ጠቅላላ ውጤት (Total)</span>
+                            <strong>${student.total}</strong>
+                        </div>
+                        <div class="result-item">
+                            <span>አማካይ (Average)</span>
+                            <strong>${student.avg.toFixed(1)}</strong>
+                        </div>
+                        <div class="result-item full-width" style="background: #e0f2fe; border-color: #bae6fd;">
+                            <span>ደረጃ (Rank)</span>
+                            <strong style="font-size: 24px; color: #0284c7;">${student.rank} ኛ</strong>
+                        </div>
+                        <div class="result-item full-width ${getRemarkClass(student.avg)}" style="border: none;">
+                            <span style="color: #333;">ማስታወሻ (Remark)</span>
+                            <strong style="font-size: 20px;">${student.remark}</strong>
+                        </div>
+                    </div>
+                `;
+            } else {
+                resultCard.style.display = "block";
+                resultCard.innerHTML = `
+                    <h3 style="color: #e74c3c;">❌ አልተገኘም</h3>
+                    <p style="text-align:center;">በዚህ ስም የተመዘገበ ውጤት አልተገኘም። እባክዎ ስምዎን በትክክል መፃፍዎን ያረጋግጡ።</p>
+                `;
+            }
+        }
+
+        // Initial Load
+        updateTableAndStats();
     </script>
 
 </body>
