@@ -1,299 +1,292 @@
 <!DOCTYPE html>
 <html lang="am">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>xxxxxxxxxxxx | የመግቢያ ገጽ</title>
-<style>
-  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
-  body{min-height:100vh;display:flex;align-items:center;justify-content:center;
-       background:linear-gradient(135deg,#0f2557 0%,#1e3a8a 40%,#2563eb 100%);padding:20px}
-  .login-card{width:100%;max-width:430px;background:#fff;border-radius:20px;
-              box-shadow:0 25px 60px rgba(0,0,0,.35);overflow:hidden;animation:pop .5s ease}
-  @keyframes pop{from{opacity:0;transform:translateY(25px) scale(.97)}to{opacity:1;transform:none}}
-  .card-header{text-align:center;padding:28px 24px 20px;
-               background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff}
-  .logo{width:64px;height:64px;margin:0 auto 12px;background:rgba(255,255,255,.15);
-        border:2px solid rgba(255,255,255,.45);border-radius:50%;
-        display:flex;align-items:center;justify-content:center;font-size:30px}
-  .school-name{font-size:20px;font-weight:700;letter-spacing:.5px}
-  .subtitle{font-size:13px;opacity:.85;margin-top:5px}
-  .tabs{display:flex;background:#f1f5f9;border-bottom:1px solid #e2e8f0}
-  .tab{flex:1;padding:14px 6px;border:none;background:transparent;font-size:13px;
-       font-weight:600;color:#64748b;cursor:pointer;transition:.25s;position:relative}
-  .tab:hover{color:#1e3a8a;background:#e8effb}
-  .tab.active{color:#1e3a8a;background:#fff}
-  .tab.active::after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;
-                     background:linear-gradient(90deg,#1e3a8a,#2563eb);border-radius:3px 3px 0 0}
-  .login-form{display:none;padding:26px 26px 30px;animation:fade .3s ease}
-  .login-form.active{display:block}
-  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-  .field{margin-bottom:16px}
-  .field label{display:block;font-size:13px;font-weight:600;color:#334155;margin-bottom:6px}
-  .field input{width:100%;padding:12px 14px;border:1.5px solid #cbd5e1;border-radius:10px;
-               font-size:14px;color:#1f2937;background:#f8fafc;outline:none;transition:.2s}
-  .field input:focus{border-color:#2563eb;background:#fff;box-shadow:0 0 0 4px rgba(37,99,235,.12)}
-  .pass-wrap{position:relative}
-  .pass-wrap input{padding-right:46px}
-  .toggle-pass{position:absolute;right:6px;top:50%;transform:translateY(-50%);
-               background:none;border:none;cursor:pointer;font-size:16px;padding:6px;
-               border-radius:8px;color:#64748b;line-height:1}
-  .toggle-pass:hover{background:#e2e8f0}
-  .row{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:20px}
-  .remember{display:flex;align-items:center;gap:6px;color:#475569;cursor:pointer}
-  .remember input{accent-color:#2563eb;width:15px;height:15px;cursor:pointer}
-  .forgot{color:#2563eb;text-decoration:none;font-weight:600}
-  .forgot:hover{text-decoration:underline}
-  .btn{width:100%;padding:13px;border:none;border-radius:10px;
-       background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;font-size:15px;
-       font-weight:700;cursor:pointer;letter-spacing:.3px;transition:.25s}
-  .btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(37,99,235,.35)}
-  .btn:active{transform:translateY(0)}
-  .btn:disabled{opacity:.7;cursor:not-allowed;transform:none}
-  .footer-note{text-align:center;font-size:12px;color:#94a3b8;padding:0 26px 22px}
-  .footer-note b{color:#475569}
-
-  /* ===== አዲስ: Error እና Success መልእክት ===== */
-  .msg{display:none;padding:10px 14px;border-radius:9px;font-size:13px;
-       font-weight:600;margin-bottom:14px;text-align:center}
-  .msg.error{display:block;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
-  .msg.success{display:block;background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0}
-
-  @media(max-width:420px){
-    .tab{font-size:11px;padding:12px 4px}
-    .login-form{padding:22px 18px 26px}
-  }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Result Tracker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 15px;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+        h2 { color: #2c3e50; }
+        .stats {
+            background: #fff;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 20px;
+        }
+        .form-group {
+            background: #fff;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+        .input-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        .input-row > * {
+            flex: 1;
+            min-width: 120px;
+        }
+        input, select, button {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #27ae60;
+            color: white;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+        }
+        button:hover { background-color: #219653; }
+        .file-upload {
+            background-color: #3498db;
+            color: white;
+            padding: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-align: center;
+            display: inline-block;
+            width: 100%;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .file-upload input[type="file"] { display: none; }
+        .file-upload:hover { background-color: #2980b9; }
+        
+        /* Table Styles */
+        .table-container { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            min-width: 800px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+            font-size: 14px;
+        }
+        th {
+            background-color: #2c3e50;
+            color: white;
+        }
+        th.group-header { background-color: #34495e; }
+        .remark-excellent { color: #27ae60; font-weight: bold; }
+        .remark-good { color: #f39c12; font-weight: bold; }
+        .remark-fail { color: #e74c3c; font-weight: bold; }
+    </style>
 </head>
 <body>
 
-<div class="login-card">
-  <div class="card-header">
-    <div class="logo">🏫</div>
-    <h1 class="school-name">xxxxxxxxxxxx</h1>
-    <p class="subtitle">የመግቢያ ገጽ • Login Portal</p>
-  </div>
+    <h2>Student Result Tracker</h2>
 
-  <div class="tabs" role="tablist">
-    <button class="tab active" data-tab="admin">🏛️ አስተዳደር</button>
-    <button class="tab" data-tab="teacher">👨‍🏫 መምህር</button>
-    <button class="tab" data-tab="student">🎓 ተማሪ</button>
-  </div>
-
-  <!-- ===== 1. Admin ===== -->
-  <form class="login-form active" id="admin" data-role="admin">
-    <div class="msg" id="msg-admin"></div>
-    <div class="field">
-      <label for="admin-user">የተጠቃሚ ስም / ኢሜይል</label>
-      <input type="text" id="admin-user" placeholder="admin@xxxxxxxxxxxx.edu.et" required>
+    <div class="stats">
+        <p><strong>ጠቅላላ ተማሪዎች:</strong> <span id="totalStudents">0</span></p>
+        <p><strong>የክፍሉ አማካይ:</strong> <span id="classAvg">0</span></p>
     </div>
-    <div class="field">
-      <label for="admin-pass">የመግቢያ ቃል (Password)</label>
-      <div class="pass-wrap">
-        <input type="password" id="admin-pass" placeholder="••••••••" required>
-        <button type="button" class="toggle-pass">👁️</button>
-      </div>
+
+    <div class="form-group">
+        <!-- CSV Upload -->
+        <label class="file-upload">
+            📁 CSV ፋይል ጫን (Name, Sex, Sub1, Sub2, Sub3)
+            <input type="file" id="fileInput" accept=".csv" onchange="handleFileUpload(event)">
+        </label>
+
+        <!-- Manual Input -->
+        <div class="input-row">
+            <input type="text" id="studentName" placeholder="ስም (Name)">
+            <select id="studentSex">
+                <option value="M">ወንድ (M)</option>
+                <option value="F">ሴት (F)</option>
+            </select>
+        </div>
+        <div class="input-row">
+            <input type="number" id="sub1" placeholder="ትምህርት 1 (Sub1)">
+            <input type="number" id="sub2" placeholder="ትምህርት 2 (Sub2)">
+            <input type="number" id="sub3" placeholder="ትምህርት 3 (Sub3)">
+        </div>
+        <button onclick="addStudent()">ውጤት መዝገብ (Add)</button>
     </div>
-    <div class="row">
-      <label class="remember"><input type="checkbox"> አስታውሰኝ</label>
-      <a href="#" class="forgot">ቃሉን ረሳህ/ሽ?</a>
+
+    <div class="table-container">
+        <table id="studentTable">
+            <thead>
+                <tr>
+                    <th rowspan="2">Name (ስም)</th>
+                    <th rowspan="2">Sex (ፆታ)</th>
+                    <th colspan="3" class="group-header">Subjects (ትምህርቶች)</th>
+                    <th rowspan="2">Total</th>
+                    <th rowspan="2">Avg</th>
+                    <th rowspan="2">Rank</th>
+                    <th rowspan="2">Remark</th>
+                </tr>
+                <tr>
+                    <th>Sub1</th>
+                    <th>Sub2</th>
+                    <th>Sub3</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Data will be populated here -->
+            </tbody>
+        </table>
     </div>
-    <button type="submit" class="btn">ግባ</button>
-  </form>
 
-  <!-- ===== 2. Teacher ===== -->
-  <form class="login-form" id="teacher" data-role="teacher">
-    <div class="msg" id="msg-teacher"></div>
-    <div class="field">
-      <label for="teacher-id">የመምህር መለያ ቁጥር (Teacher ID)</label>
-      <input type="text" id="teacher-id" placeholder="TCH-0001" required>
-    </div>
-    <div class="field">
-      <label for="teacher-pass">የመግቢያ ቃል (Password)</label>
-      <div class="pass-wrap">
-        <input type="password" id="teacher-pass" placeholder="••••••••" required>
-        <button type="button" class="toggle-pass">👁️</button>
-      </div>
-    </div>
-    <div class="row">
-      <label class="remember"><input type="checkbox"> አስታውሰኝ</label>
-      <a href="#" class="forgot">ቃሉን ረሳህ/ሽ?</a>
-    </div>
-    <button type="submit" class="btn">ግባ</button>
-  </form>
+    <script>
+        let studentsData = [];
 
-  <!-- ===== 3. Student ===== -->
-  <form class="login-form" id="student" data-role="student">
-    <div class="msg" id="msg-student"></div>
-    <div class="field">
-      <label for="student-id">የተማሪ መለያ ቁጥር (Student ID)</label>
-      <input type="text" id="student-id" placeholder="STD-0001" required>
-    </div>
-    <div class="field">
-      <label for="student-pass">የመግቢያ ቃል (Password)</label>
-      <div class="pass-wrap">
-        <input type="password" id="student-pass" placeholder="••••••••" required>
-        <button type="button" class="toggle-pass">👁️</button>
-      </div>
-    </div>
-    <div class="row">
-      <label class="remember"><input type="checkbox"> አስታውሰኝ</label>
-      <a href="#" class="forgot">ቃሉን ረሳህ/ሽ?</a>
-    </div>
-    <button type="submit" class="btn">ግባ</button>
-  </form>
+        // 1. Manually Add Student
+        function addStudent() {
+            let name = document.getElementById("studentName").value.trim();
+            let sex = document.getElementById("studentSex").value;
+            let s1 = parseFloat(document.getElementById("sub1").value) || 0;
+            let s2 = parseFloat(document.getElementById("sub2").value) || 0;
+            let s3 = parseFloat(document.getElementById("sub3").value) || 0;
 
-  <div class="footer-note">
-    © 2025 <b>xxxxxxxxxxxx</b> — መብቱ በሕግ የተጠበቀ ነው።
-  </div>
-</div>
+            if (name === "") {
+                alert("እባክዎ የተማሪ ስም ያስገቡ!");
+                return;
+            }
 
-<script>
-/* ============================================================
-   1. Tab Switching
-============================================================ */
-const tabs  = document.querySelectorAll('.tab');
-const forms = document.querySelectorAll('.login-form');
+            processAndAddData(name, sex, s1, s2, s3);
+            clearInputs();
+        }
 
-tabs.forEach(tab => {
-  tab.addEventListener('click', () => {
-    tabs.forEach(t => t.classList.remove('active'));
-    forms.forEach(f => f.classList.remove('active'));
-    tab.classList.add('active');
-    document.getElementById(tab.dataset.tab).classList.add('active');
-  });
-});
+        // 2. Process Data (Calculate Total, Avg)
+        function processAndAddData(name, sex, s1, s2, s3) {
+            let total = s1 + s2 + s3;
+            let avg = total / 3;
+            
+            studentsData.push({ 
+                name: name, 
+                sex: sex, 
+                sub1: s1, 
+                sub2: s2, 
+                sub3: s3, 
+                total: total, 
+                avg: avg 
+            });
 
-/* ============================================================
-   2. Show / Hide Password
-============================================================ */
-document.querySelectorAll('.toggle-pass').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const input = btn.parentElement.querySelector('input');
-    input.type = input.type === 'password' ? 'text' : 'password';
-    btn.textContent = input.type === 'password' ? '👁️' : '🙈';
-  });
-});
+            updateTableAndStats();
+        }
 
-/* ============================================================
-   3. Backend ጋር ማገናኘት (fetch)
-============================================================ */
+        // 3. Update Table, Rank, and Stats
+        function updateTableAndStats() {
+            let tbody = document.querySelector("#studentTable tbody");
+            tbody.innerHTML = "";
 
-// 👉 የ Backend API አድራሻ (base URL) እዚህ ያስተካክሉ
-const API_BASE = 'https://your-backend-domain.com';   // ለምሳሌ: 'http://localhost:3000'
+            // Sort data by Total descending for Rank
+            let sortedData = [...studentsData].sort((a, b) => b.total - a.total);
 
-// የ login endpoint
-const LOGIN_ENDPOINT = '/api/login';
+            let totalClassScore = 0;
 
-// ከ login በኋላ የሚወስደው ገጽ (role መሰረት)
-const REDIRECT = {
-  admin  : '/dashboard/admin.html',
-  teacher: '/dashboard/teacher.html',
-  student: '/dashboard/student.html'
-};
+            sortedData.forEach((student, index) => {
+                let rank = index + 1;
+                let remark = getRemark(student.avg);
+                let remarkClass = getRemarkClass(student.avg);
 
-/* -------- Helper: መልእክት ማሳየት -------- */
-function showMessage(role, text, type = 'error') {
-  const el = document.getElementById('msg-' + role);
-  el.textContent = text;
-  el.className = 'msg ' + type;
-  // 6 ሰከንድ በኋላ አጥፋ
-  clearTimeout(el._timer);
-  el._timer = setTimeout(() => { el.className = 'msg'; }, 6000);
-}
+                totalClassScore += student.avg;
 
-/* -------- Helper: የ role መሰረት ዳታ መሰብሰብ -------- */
-function getPayload(form) {
-  const role = form.dataset.role;
+                let row = `<tr>
+                    <td>${student.name}</td>
+                    <td>${student.sex}</td>
+                    <td>${student.sub1}</td>
+                    <td>${student.sub2}</td>
+                    <td>${student.sub3}</td>
+                    <td><b>${student.total}</b></td>
+                    <td>${student.avg.toFixed(1)}</td>
+                    <td><b>${rank}</b></td>
+                    <td class="${remarkClass}">${remark}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
 
-  if (role === 'admin') {
-    return {
-      role: 'admin',
-      username: document.getElementById('admin-user').value.trim(),
-      password: document.getElementById('admin-pass').value
-    };
-  }
-  if (role === 'teacher') {
-    return {
-      role: 'teacher',
-      username: document.getElementById('teacher-id').value.trim(),
-      password: document.getElementById('teacher-pass').value
-    };
-  }
-  return {
-    role: 'student',
-    username: document.getElementById('student-id').value.trim(),
-    password: document.getElementById('student-pass').value
-  };
-}
+            // Update Stats
+            document.getElementById("totalStudents").innerText = studentsData.length;
+            if (studentsData.length > 0) {
+                document.getElementById("classAvg").innerText = (totalClassScore / studentsData.length).toFixed(1);
+            } else {
+                document.getElementById("classAvg").innerText = 0;
+            }
+        }
 
-/* -------- Form Submit -> Backend -------- */
-forms.forEach(form => {
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
+        // 4. Calculate Remark
+        function getRemark(avg) {
+            if (avg >= 90) return "Excellent (በጣም ጥሩ)";
+            if (avg >= 75) return "Very Good (በጣም ጥሩ)";
+            if (avg >= 60) return "Good (ጥሩ)";
+            if (avg >= 50) return "Pass (ያለፈ)";
+            return "Fail (ወድቋል)";
+        }
 
-    const role = form.dataset.role;
-    const btn  = form.querySelector('.btn');
-    const originalText = btn.textContent;
-    const payload = getPayload(form);
+        function getRemarkClass(avg) {
+            if (avg >= 75) return "remark-excellent";
+            if (avg >= 50) return "remark-good";
+            return "remark-fail";
+        }
 
-    // ባዶ መሆኑን ማረጋገጥ
-    if (!payload.username || !payload.password) {
-      showMessage(role, 'እባክዎ ሁሉንም መስኮች ይሙሉ።', 'error');
-      return;
-    }
+        // 5. Clear Inputs
+        function clearInputs() {
+            document.getElementById("studentName").value = "";
+            document.getElementById("sub1").value = "";
+            document.getElementById("sub2").value = "";
+            document.getElementById("sub3").value = "";
+        }
 
-    // Loading state
-    btn.disabled = true;
-    btn.textContent = 'በመግባት ላይ...';
-    showMessage(role, '', ''); // የቀድሞ መልእክት አጥፋ
+        // 6. Handle CSV File Upload
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
 
-    try {
-      const res = await fetch(API_BASE + LOGIN_ENDPOINT, {
-        method : 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body   : JSON.stringify(payload)
-      });
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+                const lines = text.split("\n");
 
-      // JSON ላይሆን ይችላል — በጥንቃቄ parse አድርግ
-      let data = {};
-      try { data = await res.json(); } catch (_) {}
+                for (let i = 0; i < lines.length; i++) {
+                    let line = lines[i].trim();
+                    if (line === "") continue;
 
-      if (!res.ok) {
-        // 401, 403, 400, 500 ...
-        const msg = data.message || data.error ||
-                    (res.status === 401 ? 'የተጠቃሚ ስም ወይም ቃል ትክክል አይደለም።' :
-                     res.status === 403 ? 'መግቢያ ተከልክሏል።' :
-                     'ስህተት ተፈጥሯል። እባክዎ በኋላ ይሞክሩ።');
-        throw new Error(msg);
-      }
+                    let parts = line.split(",");
+                    
+                    // Assuming CSV format: Name, Sex, Sub1, Sub2, Sub3
+                    if (parts.length >= 5) {
+                        let name = parts[0].trim();
+                        let sex = parts[1].trim().toUpperCase();
+                        let s1 = parseFloat(parts[2]) || 0;
+                        let s2 = parseFloat(parts[3]) || 0;
+                        let s3 = parseFloat(parts[4]) || 0;
 
-      // ===== ስኬት =====
-      // Token ካለ አስቀምጥ
-      if (data.token) {
-        localStorage.setItem('authToken', data.token);
-        localStorage.setItem('userRole', role);
-        if (data.user) localStorage.setItem('user', JSON.stringify(data.user));
-      }
+                        // Skip header row if it says "Name"
+                        if (name.toLowerCase() === "name") continue;
 
-      showMessage(role, 'በተሳካ ሁኔታ ገብተዋል! በመቀጠል ላይ...', 'success');
-
-      // Redirect
-      setTimeout(() => {
-        window.location.href = REDIRECT[role] || '/dashboard';
-      }, 800);
-
-    } catch (err) {
-      // የኔትወርክ ወይም የ backend ስህተት
-      console.error('Login error:', err);
-      showMessage(role, err.message || 'የኔትወርክ ስህተት። እባክዎ ደግመው ይሞክሩ።', 'error');
-    } finally {
-      btn.disabled = false;
-      btn.textContent = originalText;
-    }
-  });
-});
-</script>
+                        processAndAddData(name, sex, s1, s2, s3);
+                    }
+                }
+                // Reset file input
+                event.target.value = "";
+                alert("ፋይሉ በተሳካ ሁኔታ ገብቷል!");
+            };
+            reader.readAsText(file);
+        }
+    </script>
 
 </body>
-</html> 
+</html>
