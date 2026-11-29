@@ -9,6 +9,8 @@
             --primary: #2c3e50;
             --secondary: #27ae60;
             --bg: #f4f4f9;
+            --danger: #e74c3c;
+            --warning: #f39c12;
         }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -57,6 +59,9 @@
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
             display: flex;
             justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
         }
         .form-group {
             background: #fff;
@@ -85,13 +90,17 @@
             font-weight: bold;
             border: none;
             cursor: pointer;
-            width: 100%;
             transition: 0.2s;
         }
-        button:hover { background-color: #219653; }
+        button:hover { opacity: 0.9; }
         
+        .btn-main { width: 100%; font-size: 16px; padding: 12px; }
+        .btn-edit { background-color: #3498db; width: auto; padding: 6px 10px; font-size: 12px; border-radius: 4px; margin-right: 5px;}
+        .btn-delete { background-color: var(--danger); width: auto; padding: 6px 10px; font-size: 12px; border-radius: 4px; }
+        .btn-cancel { background-color: #95a5a6; width: auto; padding: 6px 15px; font-size: 14px; margin-left: 10px; display: none; }
+
         .file-upload {
-            background-color: #3498db;
+            background-color: #8e44ad;
             color: white;
             padding: 10px;
             border-radius: 4px;
@@ -103,7 +112,7 @@
             font-weight: bold;
         }
         .file-upload input[type="file"] { display: none; }
-        .file-upload:hover { background-color: #2980b9; }
+        .file-upload:hover { background-color: #732d91; }
 
         /* Table Styles */
         .table-container { overflow-x: auto; }
@@ -112,15 +121,15 @@
             border-collapse: collapse;
             background: #fff;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            min-width: 800px;
+            min-width: 900px;
         }
-        th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: center; font-size: 14px; }
         th { background-color: var(--primary); color: white; }
         th.group-header { background-color: #34495e; }
         
-        .remark-excellent { color: #27ae60; font-weight: bold; }
-        .remark-good { color: #f39c12; font-weight: bold; }
-        .remark-fail { color: #e74c3c; font-weight: bold; }
+        .remark-excellent { color: var(--secondary); font-weight: bold; }
+        .remark-good { color: var(--warning); font-weight: bold; }
+        .remark-fail { color: var(--danger); font-weight: bold; }
 
         /* Student Portal Styles */
         .student-search {
@@ -184,7 +193,7 @@
         <div class="stats">
             <p><strong>ጠቅላላ ተማሪዎች:</strong> <span id="totalStudents">0</span></p>
             <p><strong>የክፍሉ አማካይ:</strong> <span id="classAvg">0</span></p>
-            <button onclick="clearAllData()" style="background:#e74c3c; width:auto; padding: 5px 15px; font-size:12px;">🗑️ ዳታ አጥፋ (Clear)</button>
+            <button onclick="clearAllData()" style="background:var(--danger); width:auto; padding: 8px 15px; font-size:12px;">🗑️ ሁሉንም አጥፋ</button>
         </div>
 
         <div class="form-group">
@@ -205,13 +214,18 @@
                 <input type="number" id="sub2" placeholder="ትምህርት 2 (Sub2)">
                 <input type="number" id="sub3" placeholder="ትምህርት 3 (Sub3)">
             </div>
-            <button onclick="addStudent()">ውጤት መዝገብ (Add)</button>
+            
+            <div style="display: flex; align-items: center;">
+                <button id="submitBtn" class="btn-main" onclick="addOrUpdateStudent()">ውጤት መዝገብ (Add)</button>
+                <button id="cancelBtn" class="btn-cancel" onclick="cancelEdit()">ሰርዝ (Cancel)</button>
+            </div>
         </div>
 
         <div class="table-container">
             <table id="studentTable">
                 <thead>
                     <tr>
+                        <th rowspan="2">ID</th>
                         <th rowspan="2">Name (ስም)</th>
                         <th rowspan="2">Sex (ፆታ)</th>
                         <th colspan="3" class="group-header">Subjects (ትምህርቶች)</th>
@@ -219,6 +233,7 @@
                         <th rowspan="2">Avg</th>
                         <th rowspan="2">Rank</th>
                         <th rowspan="2">Remark</th>
+                        <th rowspan="2">Actions</th>
                     </tr>
                     <tr>
                         <th>Sub1</th><th>Sub2</th><th>Sub3</th>
@@ -247,8 +262,9 @@
     </div>
 
     <script>
-        // Load data from LocalStorage on start
+        // Load data from LocalStorage
         let studentsData = JSON.parse(localStorage.getItem("schoolResults")) || [];
+        let editingId = null; // To track if we are editing
 
         // --- TAB SWITCHING ---
         function switchTab(tabId) {
@@ -259,9 +275,8 @@
             event.target.classList.add('active');
         }
 
-        // --- ADMIN FUNCTIONS ---
-
-        function addStudent() {
+        // --- ADD OR UPDATE (CRUD) ---
+        function addOrUpdateStudent() {
             let name = document.getElementById("studentName").value.trim();
             let sex = document.getElementById("studentSex").value;
             let s1 = parseFloat(document.getElementById("sub1").value) || 0;
@@ -273,15 +288,33 @@
                 return;
             }
 
-            processAndAddData(name, sex, s1, s2, s3);
+            if (editingId) {
+                // ማስተካከል (Update)
+                let index = studentsData.findIndex(s => s.id === editingId);
+                if (index !== -1) {
+                    studentsData[index].name = name;
+                    studentsData[index].sex = sex;
+                    studentsData[index].sub1 = s1;
+                    studentsData[index].sub2 = s2;
+                    studentsData[index].sub3 = s3;
+                }
+                cancelEdit(); // Reset form state
+            } else {
+                // አዲስ መመዝገብ (Create)
+                let newId = Date.now().toString(); // Generate unique ID
+                processAndAddData(newId, name, sex, s1, s2, s3);
+            }
+            
             clearInputs();
+            updateTableAndStats();
         }
 
-        function processAndAddData(name, sex, s1, s2, s3) {
+        function processAndAddData(id, name, sex, s1, s2, s3) {
             let total = s1 + s2 + s3;
             let avg = total / 3;
             
             studentsData.push({ 
+                id: id,
                 name: name, 
                 sex: sex, 
                 sub1: s1, 
@@ -290,15 +323,57 @@
                 total: total, 
                 avg: avg 
             });
-
-            updateTableAndStats();
         }
 
+        // --- EDIT FUNCTION ---
+        function editStudent(id) {
+            let student = studentsData.find(s => s.id === id);
+            if (!student) return;
+
+            // Fill form
+            document.getElementById("studentName").value = student.name;
+            document.getElementById("studentSex").value = student.sex;
+            document.getElementById("sub1").value = student.sub1;
+            document.getElementById("sub2").value = student.sub2;
+            document.getElementById("sub3").value = student.sub3;
+
+            // Change UI state
+            editingId = id;
+            document.getElementById("submitBtn").innerText = "አስተካክል (Update)";
+            document.getElementById("submitBtn").style.backgroundColor = "#f39c12"; // Warning color
+            document.getElementById("cancelBtn").style.display = "inline-block";
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function cancelEdit() {
+            editingId = null;
+            clearInputs();
+            document.getElementById("submitBtn").innerText = "ውጤት መዝገብ (Add)";
+            document.getElementById("submitBtn").style.backgroundColor = "var(--secondary)";
+            document.getElementById("cancelBtn").style.display = "none";
+        }
+
+        // --- DELETE FUNCTION ---
+        function deleteStudent(id) {
+            if (confirm("እርግጠኛ ነዎት? ይህ የተማሪ ውጤት ሙሉ በሙሉ ይጠፋል።")) {
+                studentsData = studentsData.filter(s => s.id !== id);
+                updateTableAndStats();
+                
+                // If deleting the one currently being edited, cancel edit
+                if (editingId === id) {
+                    cancelEdit();
+                }
+            }
+        }
+
+        // --- UPDATE TABLE & STATS ---
         function updateTableAndStats() {
             let tbody = document.querySelector("#studentTable tbody");
             tbody.innerHTML = "";
 
-            // Sort for Rank calculation
+            // Sort by Total for Rank
             let sortedData = [...studentsData].sort((a, b) => b.total - a.total);
 
             let totalClassScore = 0;
@@ -308,14 +383,13 @@
                 let remark = getRemark(student.avg);
                 let remarkClass = getRemarkClass(student.avg);
 
-                // Store rank inside the object so we can save it
                 student.rank = rank;
                 student.remark = remark;
-
                 totalClassScore += student.avg;
 
                 let row = `<tr>
-                    <td>${student.name}</td>
+                    <td style="font-size: 11px; color:#888;">${student.id.slice(-5)}</td> <!-- Short ID for display -->
+                    <td><b>${student.name}</b></td>
                     <td>${student.sex}</td>
                     <td>${student.sub1}</td>
                     <td>${student.sub2}</td>
@@ -324,6 +398,10 @@
                     <td>${student.avg.toFixed(1)}</td>
                     <td><b>${rank}</b></td>
                     <td class="${remarkClass}">${remark}</td>
+                    <td>
+                        <button class="btn-edit" onclick="editStudent('${student.id}')">✏️ Edit</button>
+                        <button class="btn-delete" onclick="deleteStudent('${student.id}')">🗑️ Del</button>
+                    </td>
                 </tr>`;
                 tbody.innerHTML += row;
             });
@@ -340,6 +418,7 @@
             }
         }
 
+        // --- HELPERS ---
         function getRemark(avg) {
             if (avg >= 90) return "Excellent";
             if (avg >= 75) return "Very Good";
@@ -359,6 +438,15 @@
             document.getElementById("sub1").value = "";
             document.getElementById("sub2").value = "";
             document.getElementById("sub3").value = "";
+        }
+
+        function clearAllData() {
+            if(confirm("እርግጠኛ ነዎት? ሁሉም ዳታ ይጠፋል።")) {
+                studentsData = [];
+                localStorage.removeItem("schoolResults");
+                cancelEdit();
+                updateTableAndStats();
+            }
         }
 
         function handleFileUpload(event) {
@@ -382,27 +470,20 @@
                         let s2 = parseFloat(parts[3]) || 0;
                         let s3 = parseFloat(parts[4]) || 0;
 
-                        if (name.toLowerCase() === "name") continue; // Skip header
+                        if (name.toLowerCase() === "name") continue;
 
-                        processAndAddData(name, sex, s1, s2, s3);
+                        let newId = Date.now().toString() + i; // Ensure unique ID for bulk upload
+                        processAndAddData(newId, name, sex, s1, s2, s3);
                     }
                 }
                 event.target.value = "";
+                updateTableAndStats();
                 alert("ፋይሉ በተሳካ ሁኔታ ገብቷል!");
             };
             reader.readAsText(file);
         }
 
-        function clearAllData() {
-            if(confirm("እርግጠኛ ነዎት? ሁሉም ዳታ ይጠፋል።")) {
-                studentsData = [];
-                localStorage.removeItem("schoolResults");
-                updateTableAndStats();
-            }
-        }
-
-        // --- STUDENT FUNCTIONS ---
-
+        // --- STUDENT PORTAL ---
         function searchStudentResult() {
             let searchInput = document.getElementById("searchName").value.trim().toLowerCase();
             let resultCard = document.getElementById("studentResultCard");
@@ -412,7 +493,7 @@
                 return;
             }
 
-            // Find student by name (case insensitive)
+            // Find by name (You can also add search by ID here if you want)
             let student = studentsData.find(s => s.name.toLowerCase() === searchInput);
 
             if (student) {
@@ -421,24 +502,19 @@
                     <h3>የ ${student.name} ውጤት</h3>
                     <div class="result-grid">
                         <div class="result-item">
-                            <span>ትምህርት 1 (Sub1)</span>
-                            <strong>${student.sub1}</strong>
+                            <span>ትምህርት 1</span><strong>${student.sub1}</strong>
                         </div>
                         <div class="result-item">
-                            <span>ትምህርት 2 (Sub2)</span>
-                            <strong>${student.sub2}</strong>
+                            <span>ትምህርት 2</span><strong>${student.sub2}</strong>
                         </div>
                         <div class="result-item">
-                            <span>ትምህርት 3 (Sub3)</span>
-                            <strong>${student.sub3}</strong>
+                            <span>ትምህርት 3</span><strong>${student.sub3}</strong>
                         </div>
                         <div class="result-item">
-                            <span>ጠቅላላ ውጤት (Total)</span>
-                            <strong>${student.total}</strong>
+                            <span>ጠቅላላ (Total)</span><strong>${student.total}</strong>
                         </div>
                         <div class="result-item">
-                            <span>አማካይ (Average)</span>
-                            <strong>${student.avg.toFixed(1)}</strong>
+                            <span>አማካይ (Avg)</span><strong>${student.avg.toFixed(1)}</strong>
                         </div>
                         <div class="result-item full-width" style="background: #e0f2fe; border-color: #bae6fd;">
                             <span>ደረጃ (Rank)</span>
@@ -453,7 +529,7 @@
             } else {
                 resultCard.style.display = "block";
                 resultCard.innerHTML = `
-                    <h3 style="color: #e74c3c;">❌ አልተገኘም</h3>
+                    <h3 style="color: var(--danger);">❌ አልተገኘም</h3>
                     <p style="text-align:center;">በዚህ ስም የተመዘገበ ውጤት አልተገኘም። እባክዎ ስምዎን በትክክል መፃፍዎን ያረጋግጡ።</p>
                 `;
             }
