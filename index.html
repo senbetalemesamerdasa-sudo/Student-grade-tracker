@@ -1,1 +1,174 @@
 
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Student Tracker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 15px;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+        h2 {
+            color: #2c3e50;
+        }
+        .stats {
+            background: #fff;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 10px;
+        }
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #27ae60;
+            color: white;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #219653;
+        }
+        table {
+            width: 100%;
+            margin-top: 15px;
+            border-collapse: collapse;
+            background: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+            font-size: 14px;
+        }
+        th {
+            background-color: #2c3e50;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Smart Student Tracker</h2>
+
+    <div class="stats">
+        <p><strong>ተማሪዎች:</strong> <span id="totalStudents">0</span></p>
+        <p><strong>አማካይ ውጤት:</strong> <span id="avgScore">0</span>%</p>
+    </div>
+
+    <div class="form-group">
+        <input type="text" id="studentName" placeholder="የተማሪ ስም (e.g. Tigist Alemu)">
+        
+        <select id="subjectSelect">
+            <option value="Mathematics">Mathematics (ሂሳብ)</option>
+            <option value="English">English (እንግሊዝኛ)</option>
+            <option value="Physics">Physics (ፊዚክስ)</option>
+        </select>
+
+        <input type="number" id="scoreInput" placeholder="ውጤት ከ 100 (e.g. 92)">
+
+        <button onclick="addStudent()">ውጤት መዝገብ</button>
+    </div>
+
+    <table id="studentTable">
+        <thead>
+            <tr>
+                <th>ስም</th>
+                <th>ትምህርት</th>
+                <th>ውጤት</th>
+                <th>ደረጃ</th>
+                <th>AI ምክር</th>
+            </tr>
+        </thead>
+        <tbody>
+            </tbody>
+    </table>
+
+    <script>
+        let studentsData = [];
+
+        function addStudent() {
+            let name = document.getElementById("studentName").value.trim();
+            let subject = document.getElementById("subjectSelect").value;
+            let score = parseFloat(document.getElementById("scoreInput").value);
+
+            if (name === "" || isNaN(score)) {
+                alert("እባክዎ ትክክለኛ ስም እና ውጤት ያስገቡ!");
+                return;
+            }
+
+            let grade = calculateGrade(score);
+            let aiAdvice = getAIAdvice(score);
+
+            studentsData.push({ name, subject, score, grade, aiAdvice });
+
+            updateTable();
+            updateStats();
+
+            document.getElementById("studentName").value = "";
+            document.getElementById("scoreInput").value = "";
+        }
+
+        function calculateGrade(score) {
+            if (score >= 90) return 'A';
+            if (score >= 80) return 'B';
+            if (score >= 70) return 'C';
+            if (score >= 60) return 'D';
+            return 'F';
+        }
+
+        function getAIAdvice(score) {
+            if (score >= 80) return ' በጣም ጥሩ ብቃት! ይቀጥሉበት።';
+            if (score >= 50) return ' መካከለኛ፤ ተጨማሪ ንባብ ይፈልጋል።';
+            return ' አሳሳቢ ነው፤ ድጋፍ ያስፈልጋል።';
+        }
+
+        function updateTable() {
+            let tbody = document.querySelector("#studentTable tbody");
+            tbody.innerHTML = "";
+
+            studentsData.forEach(student => {
+                let row = `<tr>
+                    <td>${student.name}</td>
+                    <td>${student.subject}</td>
+                    <td>${student.score}</td>
+                    <td><b>${student.grade}</b></td>
+                    <td>${student.aiAdvice}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function updateStats() {
+            let total = studentsData.length;
+            document.getElementById("totalStudents").innerText = total;
+
+            if (total > 0) {
+                let sum = studentsData.reduce((acc, curr) => acc + curr.score, 0);
+                let avg = (sum / total).toFixed(1);
+                document.getElementById("avgScore").innerText = avg;
+            } else {
+                document.getElementById("avgScore").innerText = 0;
+            }
+        }
+    </script>
+
+</body>
+</html>
+
