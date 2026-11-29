@@ -6,103 +6,58 @@
 <title>xxxxxxxxxxxx | የመግቢያ ገጽ</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
-
-  body{
-    min-height:100vh;
-    display:flex;align-items:center;justify-content:center;
-    background:linear-gradient(135deg,#0f2557 0%,#1e3a8a 40%,#2563eb 100%);
-    padding:20px;
-  }
-
-  .login-card{
-    width:100%;max-width:430px;
-    background:#fff;
-    border-radius:20px;
-    box-shadow:0 25px 60px rgba(0,0,0,.35);
-    overflow:hidden;
-    animation:pop .5s ease;
-  }
+  body{min-height:100vh;display:flex;align-items:center;justify-content:center;
+       background:linear-gradient(135deg,#0f2557 0%,#1e3a8a 40%,#2563eb 100%);padding:20px}
+  .login-card{width:100%;max-width:430px;background:#fff;border-radius:20px;
+              box-shadow:0 25px 60px rgba(0,0,0,.35);overflow:hidden;animation:pop .5s ease}
   @keyframes pop{from{opacity:0;transform:translateY(25px) scale(.97)}to{opacity:1;transform:none}}
-
-  /* ---------- ራስጌ ---------- */
-  .card-header{
-    text-align:center;
-    padding:28px 24px 20px;
-    background:linear-gradient(135deg,#1e3a8a,#2563eb);
-    color:#fff;
-  }
-  .logo{
-    width:64px;height:64px;margin:0 auto 12px;
-    background:rgba(255,255,255,.15);
-    border:2px solid rgba(255,255,255,.45);
-    border-radius:50%;
-    display:flex;align-items:center;justify-content:center;
-    font-size:30px;
-  }
+  .card-header{text-align:center;padding:28px 24px 20px;
+               background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff}
+  .logo{width:64px;height:64px;margin:0 auto 12px;background:rgba(255,255,255,.15);
+        border:2px solid rgba(255,255,255,.45);border-radius:50%;
+        display:flex;align-items:center;justify-content:center;font-size:30px}
   .school-name{font-size:20px;font-weight:700;letter-spacing:.5px}
   .subtitle{font-size:13px;opacity:.85;margin-top:5px}
-
-  /* ---------- Tabs ---------- */
   .tabs{display:flex;background:#f1f5f9;border-bottom:1px solid #e2e8f0}
-  .tab{
-    flex:1;padding:14px 6px;border:none;background:transparent;
-    font-size:13px;font-weight:600;color:#64748b;cursor:pointer;
-    transition:.25s;position:relative;
-  }
+  .tab{flex:1;padding:14px 6px;border:none;background:transparent;font-size:13px;
+       font-weight:600;color:#64748b;cursor:pointer;transition:.25s;position:relative}
   .tab:hover{color:#1e3a8a;background:#e8effb}
   .tab.active{color:#1e3a8a;background:#fff}
-  .tab.active::after{
-    content:"";position:absolute;bottom:0;left:0;right:0;height:3px;
-    background:linear-gradient(90deg,#1e3a8a,#2563eb);
-    border-radius:3px 3px 0 0;
-  }
-
-  /* ---------- ቅጾች ---------- */
+  .tab.active::after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;
+                     background:linear-gradient(90deg,#1e3a8a,#2563eb);border-radius:3px 3px 0 0}
   .login-form{display:none;padding:26px 26px 30px;animation:fade .3s ease}
   .login-form.active{display:block}
   @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-
   .field{margin-bottom:16px}
   .field label{display:block;font-size:13px;font-weight:600;color:#334155;margin-bottom:6px}
-  .field input{
-    width:100%;padding:12px 14px;
-    border:1.5px solid #cbd5e1;border-radius:10px;
-    font-size:14px;color:#1f2937;background:#f8fafc;
-    outline:none;transition:.2s;
-  }
-  .field input:focus{
-    border-color:#2563eb;background:#fff;
-    box-shadow:0 0 0 4px rgba(37,99,235,.12);
-  }
-
+  .field input{width:100%;padding:12px 14px;border:1.5px solid #cbd5e1;border-radius:10px;
+               font-size:14px;color:#1f2937;background:#f8fafc;outline:none;transition:.2s}
+  .field input:focus{border-color:#2563eb;background:#fff;box-shadow:0 0 0 4px rgba(37,99,235,.12)}
   .pass-wrap{position:relative}
   .pass-wrap input{padding-right:46px}
-  .toggle-pass{
-    position:absolute;right:6px;top:50%;transform:translateY(-50%);
-    background:none;border:none;cursor:pointer;font-size:16px;
-    padding:6px;border-radius:8px;color:#64748b;line-height:1;
-  }
+  .toggle-pass{position:absolute;right:6px;top:50%;transform:translateY(-50%);
+               background:none;border:none;cursor:pointer;font-size:16px;padding:6px;
+               border-radius:8px;color:#64748b;line-height:1}
   .toggle-pass:hover{background:#e2e8f0}
-
-  .row{display:flex;justify-content:space-between;align-items:center;
-       font-size:13px;margin-bottom:20px}
+  .row{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:20px}
   .remember{display:flex;align-items:center;gap:6px;color:#475569;cursor:pointer}
   .remember input{accent-color:#2563eb;width:15px;height:15px;cursor:pointer}
   .forgot{color:#2563eb;text-decoration:none;font-weight:600}
   .forgot:hover{text-decoration:underline}
-
-  .btn{
-    width:100%;padding:13px;border:none;border-radius:10px;
-    background:linear-gradient(135deg,#1e3a8a,#2563eb);
-    color:#fff;font-size:15px;font-weight:700;cursor:pointer;
-    letter-spacing:.3px;transition:.25s;
-  }
+  .btn{width:100%;padding:13px;border:none;border-radius:10px;
+       background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;font-size:15px;
+       font-weight:700;cursor:pointer;letter-spacing:.3px;transition:.25s}
   .btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(37,99,235,.35)}
   .btn:active{transform:translateY(0)}
   .btn:disabled{opacity:.7;cursor:not-allowed;transform:none}
-
   .footer-note{text-align:center;font-size:12px;color:#94a3b8;padding:0 26px 22px}
   .footer-note b{color:#475569}
+
+  /* ===== አዲስ: Error እና Success መልእክት ===== */
+  .msg{display:none;padding:10px 14px;border-radius:9px;font-size:13px;
+       font-weight:600;margin-bottom:14px;text-align:center}
+  .msg.error{display:block;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+  .msg.success{display:block;background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0}
 
   @media(max-width:420px){
     .tab{font-size:11px;padding:12px 4px}
@@ -113,28 +68,25 @@
 <body>
 
 <div class="login-card">
-
-  <!-- ===== ራስጌ / School Name ===== -->
   <div class="card-header">
     <div class="logo">🏫</div>
     <h1 class="school-name">xxxxxxxxxxxx</h1>
     <p class="subtitle">የመግቢያ ገጽ • Login Portal</p>
   </div>
 
-  <!-- ===== Tabs ===== -->
   <div class="tabs" role="tablist">
     <button class="tab active" data-tab="admin">🏛️ አስተዳደር</button>
     <button class="tab" data-tab="teacher">👨‍🏫 መምህር</button>
     <button class="tab" data-tab="student">🎓 ተማሪ</button>
   </div>
 
-  <!-- ===== 1. School Management Login ===== -->
+  <!-- ===== 1. Admin ===== -->
   <form class="login-form active" id="admin" data-role="admin">
+    <div class="msg" id="msg-admin"></div>
     <div class="field">
       <label for="admin-user">የተጠቃሚ ስም / ኢሜይል</label>
       <input type="text" id="admin-user" placeholder="admin@xxxxxxxxxxxx.edu.et" required>
     </div>
-
     <div class="field">
       <label for="admin-pass">የመግቢያ ቃል (Password)</label>
       <div class="pass-wrap">
@@ -142,22 +94,20 @@
         <button type="button" class="toggle-pass">👁️</button>
       </div>
     </div>
-
     <div class="row">
       <label class="remember"><input type="checkbox"> አስታውሰኝ</label>
       <a href="#" class="forgot">ቃሉን ረሳህ/ሽ?</a>
     </div>
-
     <button type="submit" class="btn">ግባ</button>
   </form>
 
-  <!-- ===== 2. Teacher Login ===== -->
+  <!-- ===== 2. Teacher ===== -->
   <form class="login-form" id="teacher" data-role="teacher">
+    <div class="msg" id="msg-teacher"></div>
     <div class="field">
       <label for="teacher-id">የመምህር መለያ ቁጥር (Teacher ID)</label>
       <input type="text" id="teacher-id" placeholder="TCH-0001" required>
     </div>
-
     <div class="field">
       <label for="teacher-pass">የመግቢያ ቃል (Password)</label>
       <div class="pass-wrap">
@@ -165,22 +115,20 @@
         <button type="button" class="toggle-pass">👁️</button>
       </div>
     </div>
-
     <div class="row">
       <label class="remember"><input type="checkbox"> አስታውሰኝ</label>
       <a href="#" class="forgot">ቃሉን ረሳህ/ሽ?</a>
     </div>
-
     <button type="submit" class="btn">ግባ</button>
   </form>
 
-  <!-- ===== 3. Student Login ===== -->
+  <!-- ===== 3. Student ===== -->
   <form class="login-form" id="student" data-role="student">
+    <div class="msg" id="msg-student"></div>
     <div class="field">
       <label for="student-id">የተማሪ መለያ ቁጥር (Student ID)</label>
       <input type="text" id="student-id" placeholder="STD-0001" required>
     </div>
-
     <div class="field">
       <label for="student-pass">የመግቢያ ቃል (Password)</label>
       <div class="pass-wrap">
@@ -188,24 +136,22 @@
         <button type="button" class="toggle-pass">👁️</button>
       </div>
     </div>
-
     <div class="row">
       <label class="remember"><input type="checkbox"> አስታውሰኝ</label>
       <a href="#" class="forgot">ቃሉን ረሳህ/ሽ?</a>
     </div>
-
     <button type="submit" class="btn">ግባ</button>
   </form>
 
-  <!-- ===== Footer ===== -->
   <div class="footer-note">
     © 2025 <b>xxxxxxxxxxxx</b> — መብቱ በሕግ የተጠበቀ ነው።
   </div>
-
 </div>
 
 <script>
-/* ---------- 1. Tab Switching ---------- */
+/* ============================================================
+   1. Tab Switching
+============================================================ */
 const tabs  = document.querySelectorAll('.tab');
 const forms = document.querySelectorAll('.login-form');
 
@@ -213,49 +159,141 @@ tabs.forEach(tab => {
   tab.addEventListener('click', () => {
     tabs.forEach(t => t.classList.remove('active'));
     forms.forEach(f => f.classList.remove('active'));
-
     tab.classList.add('active');
     document.getElementById(tab.dataset.tab).classList.add('active');
   });
 });
 
-/* ---------- 2. Show / Hide Password ---------- */
+/* ============================================================
+   2. Show / Hide Password
+============================================================ */
 document.querySelectorAll('.toggle-pass').forEach(btn => {
   btn.addEventListener('click', () => {
     const input = btn.parentElement.querySelector('input');
-    if (input.type === 'password') {
-      input.type = 'text';
-      btn.textContent = '🙈';
-    } else {
-      input.type = 'password';
-      btn.textContent = '👁️';
-    }
+    input.type = input.type === 'password' ? 'text' : 'password';
+    btn.textContent = input.type === 'password' ? '👁️' : '🙈';
   });
 });
 
-/* ---------- 3. Form Submit (ናሙና) ---------- */
-document.querySelectorAll('.login-form').forEach(form => {
-  form.addEventListener('submit', e => {
+/* ============================================================
+   3. Backend ጋር ማገናኘት (fetch)
+============================================================ */
+
+// 👉 የ Backend API አድራሻ (base URL) እዚህ ያስተካክሉ
+const API_BASE = 'https://your-backend-domain.com';   // ለምሳሌ: 'http://localhost:3000'
+
+// የ login endpoint
+const LOGIN_ENDPOINT = '/api/login';
+
+// ከ login በኋላ የሚወስደው ገጽ (role መሰረት)
+const REDIRECT = {
+  admin  : '/dashboard/admin.html',
+  teacher: '/dashboard/teacher.html',
+  student: '/dashboard/student.html'
+};
+
+/* -------- Helper: መልእክት ማሳየት -------- */
+function showMessage(role, text, type = 'error') {
+  const el = document.getElementById('msg-' + role);
+  el.textContent = text;
+  el.className = 'msg ' + type;
+  // 6 ሰከንድ በኋላ አጥፋ
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => { el.className = 'msg'; }, 6000);
+}
+
+/* -------- Helper: የ role መሰረት ዳታ መሰብሰብ -------- */
+function getPayload(form) {
+  const role = form.dataset.role;
+
+  if (role === 'admin') {
+    return {
+      role: 'admin',
+      username: document.getElementById('admin-user').value.trim(),
+      password: document.getElementById('admin-pass').value
+    };
+  }
+  if (role === 'teacher') {
+    return {
+      role: 'teacher',
+      username: document.getElementById('teacher-id').value.trim(),
+      password: document.getElementById('teacher-pass').value
+    };
+  }
+  return {
+    role: 'student',
+    username: document.getElementById('student-id').value.trim(),
+    password: document.getElementById('student-pass').value
+  };
+}
+
+/* -------- Form Submit -> Backend -------- */
+forms.forEach(form => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    const btn = form.querySelector('.btn');
     const role = form.dataset.role;
-    const original = btn.textContent;
+    const btn  = form.querySelector('.btn');
+    const originalText = btn.textContent;
+    const payload = getPayload(form);
 
+    // ባዶ መሆኑን ማረጋገጥ
+    if (!payload.username || !payload.password) {
+      showMessage(role, 'እባክዎ ሁሉንም መስኮች ይሙሉ።', 'error');
+      return;
+    }
+
+    // Loading state
     btn.disabled = true;
     btn.textContent = 'በመግባት ላይ...';
+    showMessage(role, '', ''); // የቀድሞ መልእክት አጥፋ
 
-    setTimeout(() => {
+    try {
+      const res = await fetch(API_BASE + LOGIN_ENDPOINT, {
+        method : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body   : JSON.stringify(payload)
+      });
+
+      // JSON ላይሆን ይችላል — በጥንቃቄ parse አድርግ
+      let data = {};
+      try { data = await res.json(); } catch (_) {}
+
+      if (!res.ok) {
+        // 401, 403, 400, 500 ...
+        const msg = data.message || data.error ||
+                    (res.status === 401 ? 'የተጠቃሚ ስም ወይም ቃል ትክክል አይደለም።' :
+                     res.status === 403 ? 'መግቢያ ተከልክሏል።' :
+                     'ስህተት ተፈጥሯል። እባክዎ በኋላ ይሞክሩ።');
+        throw new Error(msg);
+      }
+
+      // ===== ስኬት =====
+      // Token ካለ አስቀምጥ
+      if (data.token) {
+        localStorage.setItem('authToken', data.token);
+        localStorage.setItem('userRole', role);
+        if (data.user) localStorage.setItem('user', JSON.stringify(data.user));
+      }
+
+      showMessage(role, 'በተሳካ ሁኔታ ገብተዋል! በመቀጠል ላይ...', 'success');
+
+      // Redirect
+      setTimeout(() => {
+        window.location.href = REDIRECT[role] || '/dashboard';
+      }, 800);
+
+    } catch (err) {
+      // የኔትወርክ ወይም የ backend ስህተት
+      console.error('Login error:', err);
+      showMessage(role, err.message || 'የኔትወርክ ስህተት። እባክዎ ደግመው ይሞክሩ።', 'error');
+    } finally {
       btn.disabled = false;
-      btn.textContent = original;
-
-      // 👉 እዚህ ጋር ከ backend ጋር ያገናኙ (fetch / AJAX)
-      alert('የ"' + role + '" መግቢያ ተቀብለናል።\n\n(ይህ የፊት ገጽ ብቻ ነው — ከ backend ጋር ማገናኘት ያስፈልጋል)');
-    }, 900);
+      btn.textContent = originalText;
+    }
   });
 });
 </script>
 
 </body>
 </html>
-
