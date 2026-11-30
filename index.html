@@ -585,7 +585,29 @@
                         ${subjectBoxes}
                         <div class="result-item full-width" style="background:#f8fafc;">
                             <span>ጠቅላላ ውጤት (Total)</span>
-                            <strong style="font-size: 22px;">${student.total} / 1000</strong>
+                            <strong style="font-size:           <div style="display: flex; align-items: center; margin-top: 10px;">
+                <button id="submitBtn" class="btn-main" onclick="addOrUpdateStudent()">ውጤት መዝገብ (Add)</button>
+                <button id="cancelBtn" class="btn-cancel" onclick="cancelEdit()">ሰርዝ (Cancel)</button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table id="studentTable">
+                <thead>
+                    <tr>
+                        <th rowspan="2">ID</th><th rowspan="2">Name</th><th rowspan="2">Sex</th>
+                        <th colspan="10" class="group-header">Subjects (100%)</th>
+                        <th rowspan="2">Total<br>(1000)</th><th rowspan="2">Avg</th><th rowspan="2">Rank</th><th rowspan="2">Remark</th><th rowspan="2">Actions</th>
+                    </tr>
+                    <tr>
+                        <th>አማርኛ</th><th>Eng</th><th>Kaffi</th><th>Maths</th><th>Gen.Sci</th>
+                        <th>Social</th><th>Citizen</th><th>CTE</th><th>VArt</th><th>ICT</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>;">${student.total} / 1000</strong>
                         </div>
                         <div class="result-item highlight-box"><span>አማካይ (Avg)</span><strong>${student.avg.toFixed(1)}</strong></div>
                         <div class="result-item highlight-box"><span>ደረጃ (Rank)</span><strong>${student.rank} ኛ</strong></div>
@@ -597,7 +619,96 @@
                 `;
             } else {
                 resultCard.style.display = "block";
-                resultCard.innerHTML = `
+
+                          student.rank = rank;
+                student.remark = remark;
+                totalClassScore += student.avg;
+
+                let subjectCells = subjects.map(sub => `<td>${student.scores[sub.id] || 0}</td>`).join('');
+                tbody.innerHTML += `<tr>
+                    <td style="font-size: 11px; font-weight:bold; color:var(--primary);">${student.id}</td>
+                    <td style="text-align:left;"><b>${student.name}</b></td>
+                    <td>${student.sex}</td>${subjectCells}
+                    <td style="background:#f8fafc; font-weight:bold;">${student.total}</td>
+                    <td>${student.avg.toFixed(1)}</td><td><b>${rank}</b></td>
+                    <td class="${remarkClass}">${remark}</td>
+                    <td>
+                        <button class="btn-edit" onclick="editStudent('${student.id}')">✏️</button>
+                        <button class="btn-delete" onclick="deleteStudent('${student.id}')">🗑️</button>
+                    </td>
+                </tr>`;
+            });
+
+            localStorage.setItem("schoolResults", JSON.stringify(studentsData));
+            document.getElementById("totalStudents").innerText = studentsData.length;
+            document.getElementById("classAvg").innerText = studentsData.length > 0 ? (totalClassScore / studentsData.length).toFixed(1) : 0;
+        }
+
+        function getRemark(avg) {
+            if (avg >= 90) return "Excellent";
+            if (avg >= 75) return "Very Good";
+            if (avg >= 60) return "Good";
+            if (avg >= 50) return "Pass";
+            return "Fail";
+        }
+
+        function getRemarkClass(avg) {
+            if (avg >= 75) return "remark-excellent";
+            if (avg >= 50) return "remark-good";
+            return "remark-fail";
+        }
+
+        function clearInputs() {
+            document.getElementById("studentName").value = "";
+            subjects.forEach(sub => document.getElementById(sub.id).value = "");
+        }
+
+        function clearAllData() {
+            if(confirm("እርግጠኛ ነዎት? ሁሉም ዳታ ይጠፋል። ከመጥፋቱ በፊት Backup ማድረግዎን አይርሱ!")) {
+                studentsData = [];
+                localStorage.removeItem("schoolResults");
+                cancelEdit();
+                updateTableAndStats();
+            }
+        }
+
+        function exportToCSV() {
+            if (studentsData.length === 0) { alert("ለማስወጣት ምንም ዳታ የለም።"); return; }
+            let csvContent = "ID,Name,Sex,Amharic,English,Kaffi-Noono,Maths,Gen.Sci,Social Study,Citizen Ship,CTE,VArt,ICT,Total,Avg,Rank,Remark\n";
+            studentsData.forEach(s => {
+                let row = [s.id, `"${s.name}"`, s.sex, s.scores.sub_amharic, s.scores.sub_english, s.scores.sub_kaffi, s.scores.sub_maths, s.scores.sub_gensci, s.scores.sub_social, s.scores.sub_citizen, s.scores.sub_cte, s.scores.sub_vart, s.scores.sub_ict, s.total, s.avg.toFixed(1), s.rank, s.remark];
+                csvContent += row.join(",") + "\n";
+            });
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "Student_Results_Backup.csv";
+            link.click();
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const lines = e.target.result.split("\n");
+                let importCount = 0;
+                for (let i = 0; i < lines.length; i++) {
+                    let line = lines[i].trim();
+                    if (line === "") continue;
+                    let parts = line.split(",");
+                    let id = null, name = "", sex = "M", scoresStart = 0;
+                    if (parts.length >= 13 && parts[0].trim().toUpperCase().startsWith('STU-')) {
+                        id = parts[0].trim().toUpperCase(); name = parts[1].trim().replace(/^"|"$/g, ''); sex = parts[2].trim().toUpperCase(); scoresStart = 3;
+                    } else if (parts.length >= 12) {
+                        name = parts[0].trim().replace(/^"|"$/g, ''); sex = parts[1].trim().toUpperCase(); scoresStart = 2;
+                    } else continue;
+                    if (name.toLowerCase() === "name" || name === "") continue;
+                    let scores = {}, total = 0;
+                    subjects.forEach((sub, index) => { let val = parseFloat(parts[scoresStart + index]) || 0; scores[sub.id] = val; total += val; });
+                    let avg = total / 10;
+                    let finalId = id || generateStudentID();
+Use       resultCard.innerHTML = `
                     <div class="alert-box alert-danger">
                         <h3>❌ አልተገኘም</h3>
                         <p>በ <b>${searchInput}</b> መለያ የተመዘገበ ውጤት አልተገኘም።</p>
