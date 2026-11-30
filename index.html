@@ -155,4 +155,156 @@
                 document.getElementById("adminDashboard").style.display = "block";
                 document.getElementById("passError").style.display = "none";
             } else {
+                document.getElementById("passError").style.display = "block";
+            }
+        }
+
+        function generateStudentID() {
+            let maxId = 1000;
+            studentsData.forEach(s => { let n = parseInt(s.id.replace('STU-', '')); if (n > maxId) maxId = n; });
+            return 'STU-' + (maxId + 1);
+        }
+
+        function addOrUpdateStudent() {
+            let name = document.getElementById("studentName").value.trim();
+            let sex = document.getElementById("studentSex").value;
+            let scores = {}, total = 0;
+            subjects.forEach(sub => {
+                let val = parseFloat(document.getElementById(sub.id).value) || 0;
+                scores[sub.id] = val;
+                total += val;
+            });
+            if (!name) return alert("እባክዎ የተማሪ ስም ያስገቡ!");
+            if (total === 0) return alert("እባክዎ ቢያንስ የአንድ ትምህርት ውጤት ያስገቡ!");
+            let avg = total / subjects.length;
+
+            if (editingId) {
+                let idx = studentsData.findIndex(s => s.id === editingId);
+                if (idx !== -1) studentsData[idx] = { ...studentsData[idx], name, sex, scores, total, avg };
+                cancelEdit();
+            } else {
+                let newId = generateStudentID();
+                studentsData.push({ id: newId, name, sex, scores, total, avg });
+                alert("✅ ተመዝግቧል! የተማሪ መለያ (ID): " + newId);
+            }
+            document.getElementById("studentName").value = "";
+            subjects.forEach(sub => document.getElementById(sub.id).value = "");
+            updateTableAndStats();
+        }
+
+        function editStudent(id) {
+            let s = studentsData.find(x => x.id === id);
+            if (!s) return;
+            document.getElementById("studentName").value = s.name;
+            document.getElementById("studentSex").value = s.sex;
+            subjects.forEach(sub => document.getElementById(sub.id).value = s.scores[sub.id] || "");
+            editingId = id;
+            document.getElementById("submitBtn").innerText = "አስተካክል (Update)";
+            document.getElementById("submitBtn").style.background = "var(--warning)";
+            document.getElementById("cancelBtn").style.display = "inline-block";
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function cancelEdit() {
+            editingId = null;
+            document.getElementById("studentName").value = "";
+            subjects.forEach(sub => document.getElementById(sub.id).value = "");
+            document.getElementById("submitBtn").innerText = "ውጤት መዝገብ (Add)";
+            document.getElementById("submitBtn").style.background = "var(--secondary)";
+            document.getElementById("cancelBtn").style.display = "none";
+        }
+
+        function deleteStudent(id) {
+            if (confirm("እርግጠኛ ነዎት? ይህ ውጤት ይጠፋል።")) {
+                studentsData = studentsData.filter(s => s.id !== id);
+                updateTableAndStats();
+            }
+        }
+
+        function updateTableAndStats() {
+            let tbody = document.querySelector("#studentTable tbody");
+            tbody.innerHTML = "";
+            let sorted = [...studentsData].sort((a, b) => b.total - a.total);
+            let totalClassAvg = 0;
+
+            sorted.forEach((s, i) => {
+                s.rank = i + 1;
+                s.remark = s.avg >= 90 ? "Excellent" : s.avg >= 75 ? "Very Good" : s.avg >= 60 ? "Good" : s.avg >= 50 ? "Pass" : "Fail";
+                let rClass = s.avg >= 75 ? "remark-excellent" : s.avg >= 50 ? "remark-good" : "remark-fail";
+                totalClassAvg += s.avg;
+
+                let cells = subjects.map(sub => `<td>${s.scores[sub.id] || 0}</td>`).join('');
+                tbody.innerHTML += `<tr>
+                    <td><b>${s.id}</b></td><td style="text-align:left;"><b>${s.name}</b></td><td>${s.sex}</td>${cells}
+                    <td style="background:#f8fafc;font-weight:bold;">${s.total}</td><td>${s.avg.toFixed(1)}</td>
+                    <td><b>${s.rank}</b></td><td class="${rClass}">${s.remark}</td>
+                    <td><button class="btn-edit" onclick="editStudent('${s.id}')">✏️</button> <button class="btn-delete" onclick="deleteStudent('${s.id}')">🗑️</button></td>
+                </tr>`;
+            });
+
+            localStorage.setItem("schoolResults", JSON.stringify(studentsData));
+            document.getElementById("totalStudents").innerText = studentsData.length;
+            document.getElementById("classAvg").innerText = studentsData.length ? (totalClassAvg / studentsData.length).toFixed(1) : 0;
+        }
+
+        function clearAllData() {
+            if (confirm("ሁሉም ዳታ ይጥፋ?")) { studentsData = []; localStorage.removeItem("schoolResults"); updateTableAndStats(); }
+        }
+
+        function exportToCSV() {
+            if (!studentsData.length) return alert("ምንም ዳታ የለም።");
+            let csv = "ID,Name,Sex,Amharic,English,Kaffi,Maths,GenSci,Social,Citizen,CTE,VArt,ICT,Total,Avg,Rank,Remark\n";
+            studentsData.forEach(s => {
+                csv += [s.id, `"${s.name}"`, s.sex, ...subjects.map(sub => s.scores[sub.id] || 0), s.total, s.avg.toFixed(1), s.rank, s.remark].join(",") + "\n";
+            });
+            let a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+            a.download = "Student_Results.csv";
+            a.click();
+        }
+
+        function handleFileUpload(e) {
+            let file = e.target.files[0];
+            if (!file) return;
+            let reader = new FileReader();
+            reader.onload = function(ev) {
+                ev.target.result.split("\n").forEach(line => {
+                    let p = line.trim().split(",");
+                    if (p.length < 12 || p[0].toLowerCase() === "id" || p[0].toLowerCase() === "name") return;
+                    let hasId = p[0].toUpperCase().startsWith("STU-");
+                    let id = hasId ? p[0].trim().toUpperCase() : generateStudentID();
+                    let name = (hasId ? p[1] : p[0]).replace(/"/g, '').trim();
+                    let sex = (hasId ? p[2] : p[1]).trim().toUpperCase();
+                    let start = hasId ? 3 : 2;
+                    let scores = {}, total = 0;
+                    subjects.forEach((sub, idx) => { let v = parseFloat(p[start + idx]) || 0; scores[sub.id] = v; total += v; });
+                    studentsData.push({ id, name, sex, scores, total, avg: total / 10 });
+                });
+                updateTableAndStats();
+                alert("✅ ፋይሉ በተሳካ ሁኔታ ገብቷል!");
+            };
+            reader.readAsText(file);
+        }
+
+        function searchStudentResult() {
+            let id = document.getElementById("searchId").value.trim().toUpperCase();
+            let card = document.getElementById("studentResultCard");
+            let s = studentsData.find(x => x.id === id);
+            card.style.display = "block";
+            if (!s) { card.innerHTML = `<p style="color:red; text-align:center;">❌ በ <b>${id}</b> መለያ የተመዘገበ ተማሪ አልተገኘም።</p>`; return; }
+            let boxes = subjects.map(sub => `<div class="result-item"><span>${sub.name}</span><strong>${s.scores[sub.id] || 0}</strong></div>`).join('');
+            card.innerHTML = `
+                <h3 style="text-align:center; color:var(--primary);">የ ${s.name} ውጤት</h3>
+                <p style="text-align:center;"><b>ID:</b> ${s.id} | <b>ፆታ:</b> ${s.sex}</p>
+                <div class="result-grid">
+                    ${boxes}
+                    <div class="result-item highlight-box"><span>ጠቅላላ (Total)</span><strong>${s.total} / 1000</strong></div>
+                    <div class="result-item highlight-box"><span>አማካይ (Avg)</span><strong>${s.avg.toFixed(1)}</strong></div>
+                    <div class="result-item highlight-box"><span>ደረጃ (Rank)</span><strong>${s.rank} ኛ</strong></div>
+                    <div class="result-item highlight-box"><span>ውሳኔ</span><strong>${s.remark}</strong></div>
+                </div>
+                <button class="btn-print" onclick="window.print()" style="margin-top:15px;">🖨️ ውጤቴን አትም (Print / PDF)</button>`;
+        }
+    </script>
+</body>
 </html>
