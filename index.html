@@ -20,12 +20,13 @@
         input, select, button { padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px; width: 100%; }
         button { background: var(--secondary); color: white; font-weight: bold; border: none; cursor: pointer; }
         .btn-edit { background: #3498db; width: auto; padding: 6px 10px; font-size: 12px; }
-        .btn-delete { background: var(--danger); width: auto; padding: 6px 10px; font-size: 12px; }
+        .btn-delete { background: #e74c3c; width: auto; padding: 6px 10px; font-size: 12px; }
         .btn-cancel { background: #95a5a6; width: auto; padding: 10px 15px; display: none; }
         .file-upload { background: #8e44ad; color: white; padding: 12px; border-radius: 4px; text-align: center; font-weight: bold; cursor: pointer; font-size: 14px; }
         .file-upload input { display: none; }
         .btn-backup { background: #2980b9; }
         .btn-print { background: #16a085; }
+        .btn-pass { background: #8e44ad; width: auto; padding: 10px 15px; }
         .table-container { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; background: #fff; min-width: 1100px; }
         th, td { border: 1px solid #ddd; padding: 6px; text-align: center; font-size: 13px; }
@@ -54,7 +55,6 @@
         <button id="btnAdminTab" class="tab-btn" onclick="showTab('adminTab')">🔒 አስተዳዳሪ (Tracker)</button>
     </div>
 
-    <!-- STUDENT TAB -->
     <div id="studentTab" class="tab-content active">
         <h2 style="text-align:center; color:var(--primary);">🎓 የተማሪ ውጤት ማያ (Student Portal)</h2>
         <div class="box-card center-box">
@@ -65,20 +65,27 @@
         <div id="studentResultCard" class="result-card"></div>
     </div>
 
-    <!-- ADMIN TAB -->
     <div id="adminTab" class="tab-content">
-        <!-- የፓስወርድ መግቢያ ሳጥን (በስልክ 100% የሚሰራ) -->
         <div id="adminLoginBox" class="box-card center-box">
             <h3 style="color:var(--primary); margin-top:0;">🔒 የአስተዳዳሪ መግቢያ</h3>
-            <p style="font-size:13px; color:#64748b;">ወደ ውጤት መመዝገቢያው ለመግባት የይለፍ ቃል ያስገቡ (1234)</p>
+            <p style="font-size:13px; color:#64748b;">ወደ ውጤት መመዝገቢያው ለመግባት የይለፍ ቃል ያስገቡ (ነባር: 1234)</p>
             <input type="password" id="adminPassInput" placeholder="የይለፍ ቃል (Password)">
             <button onclick="checkAdminPassword()">ግባ (Login)</button>
             <p id="passError" style="color:red; font-size:13px; display:none; margin-top:10px;">❌ የተሳሳተ የይለፍ ቃል! እንደገና ይሞክሩ።</p>
         </div>
 
-        <!-- ዋናው የአስተዳዳሪ ገጽ (ፓስወርድ ሲገባ የሚከፈት) -->
         <div id="adminDashboard" style="display:none;">
             <h2 style="color:var(--primary);">📊 Student Result Tracker (Admin)</h2>
+            
+            <div class="box-card no-print" style="background: #f8fafc; border: 1px solid #cbd5e1; margin-bottom: 15px;">
+                <h4 style="margin-top:0; color:var(--primary);">🔑 የአስተዳዳሪ የይለፍ ቃል መቀየሪያ</h4>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <input type="password" id="newAdminPassword" placeholder="አዲስ የይለፍ ቃል ያስገቡ" style="flex:1; min-width:200px; margin:0;">
+                    <button class="btn-pass" onclick="updateAdminPassword()">ፓስዎርድ ቀይር</button>
+                </div>
+                <p id="passChangeSuccess" style="color:green; font-size:13px; display:none; margin-top:5px;">✅ የይለፍ ቃሉ በተሳካ ሁኔታ ተቀይሯል!</p>
+            </div>
+
             <div class="box-card stats">
                 <span><strong>ጠቅላላ ተማሪዎች:</strong> <span id="totalStudents">0</span></span>
                 <span><strong>የክፍሉ አማካይ:</strong> <span id="classAvg">0</span></span>
@@ -117,194 +124,301 @@
                 <table id="studentTable">
                     <thead>
                         <tr>
-                            <th>ID</th><th>Name</th><th>Sex</th><th>አማርኛ</th><th>Eng</th><th>Kaffi</th><th>Maths</th><th>Gen.Sci</th>
-                            <th>Social</th><th>Citizen</th><th>CTE</th><th>VArt</th><th>ICT</th><th>Total</th><th>Avg</th><th>Rank</th><th>Remark</th><th>Actions</th>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Sex</th>
+                            <th>አማርኛ</th>
+                            <th>Eng</th>
+                            <th>Kaffi</th>
+                            <th>Maths</th>
+                            <th>Gen.Sci</th>
+                            <th>Social</th>
+                            <th>Citizen</th>
+                            <th>CTE</th>
+                            <th>VArt</th>
+                            <th>ICT</th>
+                            <th>Total</th>
+                            <th>Avg</th>
+                            <th>Rank</th>
+                            <th>Remark</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody></tbody>
+                    <tbody id="studentTableBody"></tbody>
                 </table>
             </div>
         </div>
     </div>
 
     <script>
-        const ADMIN_PASSWORD = "1234";
         const subjects = [
-            { id: 'sub_amharic', name: 'አማርኛ' }, { id: 'sub_english', name: 'English' },
-            { id: 'sub_kaffi', name: 'Kaffi-Noono' }, { id: 'sub_maths', name: 'Maths' },
-            { id: 'sub_gensci', name: 'Gen.Sci' }, { id: 'sub_social', name: 'Social' },
-            { id: 'sub_citizen', name: 'Citizen' }, { id: 'sub_cte', name: 'CTE' },
-            { id: 'sub_vart', name: 'VArt' }, { id: 'sub_ict', name: 'ICT' }
+            { key: 'amharic', name: 'አማርኛ' },
+            { key: 'english', name: 'English' },
+            { key: 'kaffi', name: 'Kaffi-Noono' },
+            { key: 'maths', name: 'Maths' },
+            { key: 'gensci', name: 'Gen.Sci' },
+            { key: 'social', name: 'Social Study' },
+            { key: 'citizen', name: 'Citizen Ship' },
+            { key: 'cte', name: 'CTE' },
+            { key: 'vart', name: 'VArt' },
+            { key: 'ict', name: 'ICT' }
         ];
-        let studentsData = JSON.parse(localStorage.getItem("schoolResults")) || [];
+
+        let students = JSON.parse(localStorage.getItem('student_tracker_data')) || [];
         let editingId = null;
 
-        window.onload = updateTableAndStats;
+        // የፓስዎርድ አያያዝ
+        if (!localStorage.getItem('admin_pass')) {
+            localStorage.setItem('admin_pass', '1234');
+        }
 
         function showTab(tabId) {
-            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
             document.getElementById(tabId).classList.add('active');
-            document.getElementById(tabId === 'adminTab' ? 'btnAdminTab' : 'btnStudentTab').classList.add('active');
+            if(tabId === 'studentTab') document.getElementById('btnStudentTab').classList.add('active');
+            if(tabId === 'adminTab') document.getElementById('btnAdminTab').classList.add('active');
         }
 
         function checkAdminPassword() {
-            let pass = document.getElementById("adminPassInput").value;
-            if (pass === ADMIN_PASSWORD) {
-                document.getElementById("adminLoginBox").style.display = "none";
-                document.getElementById("adminDashboard").style.display = "block";
-                document.getElementById("passError").style.display = "none";
+            const pass = document.getElementById('adminPassInput').value;
+            const savedPass = localStorage.getItem('admin_pass') || '1234';
+            
+            if(pass === savedPass) {
+                document.getElementById('adminLoginBox').style.display = 'none';
+                document.getElementById('adminDashboard').style.display = 'block';
+                document.getElementById('passError').style.display = 'none';
+                document.getElementById('adminPassInput').value = '';
+                renderTable();
             } else {
-                document.getElementById("passError").style.display = "block";
+                document.getElementById('passError').style.display = 'block';
             }
         }
 
-        function generateStudentID() {
-            let maxId = 1000;
-            studentsData.forEach(s => { let n = parseInt(s.id.replace('STU-', '')); if (n > maxId) maxId = n; });
-            return 'STU-' + (maxId + 1);
+        function updateAdminPassword() {
+            const newPass = document.getElementById('newAdminPassword').value.trim();
+            if(!newPass) {
+                alert('እባክዎ አዲስ የይለፍ ቃል ያስገቡ!');
+                return;
+            }
+            localStorage.setItem('admin_pass', newPass);
+            document.getElementById('newAdminPassword').value = '';
+            const msg = document.getElementById('passChangeSuccess');
+            msg.style.display = 'block';
+            setTimeout(() => {
+                msg.style.display = 'none';
+            }, 3000);
+        }
+
+        function saveData() {
+            localStorage.setItem('student_tracker_data', JSON.stringify(students));
+        }
+
+        function calculateResults() {
+            students.forEach(stu => {
+                let total = 0;
+                subjects.forEach(sub => {
+                    total += Number(stu[sub.key]) || 0;
+                });
+                stu.total = total;
+                stu.avg = (total / subjects.length).toFixed(2);
+            });
+
+            students.sort((a, b) => b.total - a.total);
+            students.forEach((stu, index) => {
+                stu.rank = index + 1;
+            });
         }
 
         function addOrUpdateStudent() {
-            let name = document.getElementById("studentName").value.trim();
-            let sex = document.getElementById("studentSex").value;
-            let scores = {}, total = 0;
-            subjects.forEach(sub => {
-                let val = parseFloat(document.getElementById(sub.id).value) || 0;
-                scores[sub.id] = val;
-                total += val;
-            });
-            if (!name) return alert("እባክዎ የተማሪ ስም ያስገቡ!");
-            if (total === 0) return alert("እባክዎ ቢያንስ የአንድ ትምህርት ውጤት ያስገቡ!");
-            let avg = total / subjects.length;
+            const name = document.getElementById('studentName').value.trim();
+            const sex = document.getElementById('studentSex').value;
 
-            if (editingId) {
-                let idx = studentsData.findIndex(s => s.id === editingId);
-                if (idx !== -1) studentsData[idx] = { ...studentsData[idx], name, sex, scores, total, avg };
-                cancelEdit();
-            } else {
-                let newId = generateStudentID();
-                studentsData.push({ id: newId, name, sex, scores, total, avg });
-                alert("✅ ተመዝግቧል! የተማሪ መለያ (ID): " + newId);
+            if(!name) {
+                alert('እባክዎ የተማሪውን ሙሉ ስም ያስገቡ!');
+                return;
             }
-            document.getElementById("studentName").value = "";
-            subjects.forEach(sub => document.getElementById(sub.id).value = "");
-            updateTableAndStats();
+
+            let stuData = {
+                id: editingId ? editingId : 'STU-' + Math.floor(1000 + Math.random() * 9000),
+                name: name,
+                sex: sex
+            };
+
+            subjects.forEach(sub => {
+                stuData[sub.key] = Number(document.getElementById('sub_' + sub.key).value) || 0;
+            });
+
+            if(editingId) {
+                const index = students.findIndex(s => s.id === editingId);
+                if(index !== -1) students[index] = stuData;
+                editingId = null;
+                document.getElementById('submitBtn').innerText = 'ውጤት መዝገብ (Add)';
+                document.getElementById('cancelBtn').style.display = 'none';
+            } else {
+                students.push(stuData);
+            }
+
+            clearFormInputs();
+            calculateResults();
+            saveData();
+            renderTable();
+        }
+
+        function clearFormInputs() {
+            document.getElementById('studentName').value = '';
+            subjects.forEach(sub => {
+                document.getElementById('sub_' + sub.key).value = '';
+            });
+        }
+
+        function renderTable() {
+            calculateResults();
+            const tbody = document.getElementById('studentTableBody');
+            tbody.innerHTML = '';
+
+            let totalClassAvg = 0;
+
+            students.forEach(stu => {
+                totalClassAvg += Number(stu.avg);
+                let remark = 'Excellent';
+                let remarkClass = 'remark-excellent';
+                if(stu.avg < 50) { remark = 'Fail'; remarkClass = 'remark-fail'; }
+                else if(stu.avg < 75) { remark = 'Good'; remarkClass = 'remark-good'; }
+
+                let tr = document.createElement('tr');
+                let rowHTML = `<td>${stu.id}</td><td>${stu.name}</td><td>${stu.sex}</td>`;
+                subjects.forEach(sub => {
+                    rowHTML += `<td>${stu[sub.key]}</td>`;
+                });
+                rowHTML += `
+                    <td><strong>${stu.total}</strong></td>
+                    <td><strong>${stu.avg}</strong></td>
+                    <td>${stu.rank}</td>
+                    <td class="${remarkClass}">${remark}</td>
+                    <td class="no-print">
+                        <button class="btn-edit" onclick="editStudent('${stu.id}')">አስተካክል</button>
+                        <button class="btn-delete" onclick="deleteStudent('${stu.id}')">ሰርዝ</button>
+                    </td>
+                `;
+                tr.innerHTML = rowHTML;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('totalStudents').innerText = students.length;
+            document.getElementById('classAvg').innerText = students.length > 0 ? (totalClassAvg / students.length).toFixed(2) : 0;
         }
 
         function editStudent(id) {
-            let s = studentsData.find(x => x.id === id);
-            if (!s) return;
-            document.getElementById("studentName").value = s.name;
-            document.getElementById("studentSex").value = s.sex;
-            subjects.forEach(sub => document.getElementById(sub.id).value = s.scores[sub.id] || "");
+            const stu = students.find(s => s.id === id);
+            if(!stu) return;
+
             editingId = id;
-            document.getElementById("submitBtn").innerText = "አስተካክል (Update)";
-            document.getElementById("submitBtn").style.background = "var(--warning)";
-            document.getElementById("cancelBtn").style.display = "inline-block";
+            document.getElementById('studentName').value = stu.name;
+            document.getElementById('studentSex').value = stu.sex;
+            subjects.forEach(sub => {
+                document.getElementById('sub_' + sub.key).value = stu[sub.key];
+            });
+
+            document.getElementById('submitBtn').innerText = 'አስተካክል (Update)';
+            document.getElementById('cancelBtn').style.display = 'block';
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function cancelEdit() {
             editingId = null;
-            document.getElementById("studentName").value = "";
-            subjects.forEach(sub => document.getElementById(sub.id).value = "");
-            document.getElementById("submitBtn").innerText = "ውጤት መዝገብ (Add)";
-            document.getElementById("submitBtn").style.background = "var(--secondary)";
-            document.getElementById("cancelBtn").style.display = "none";
+            clearFormInputs();
+            document.getElementById('submitBtn').innerText = 'ውጤት መዝገብ (Add)';
+            document.getElementById('cancelBtn').style.display = 'none';
         }
 
         function deleteStudent(id) {
-            if (confirm("እርግጠኛ ነዎት? ይህ ውጤት ይጠፋል።")) {
-                studentsData = studentsData.filter(s => s.id !== id);
-                updateTableAndStats();
+            if(confirm('ይህንን ተማሪ እርግጠኛ ኖት ሊሰርዙት ይፈልጋሉ?')) {
+                students = students.filter(s => s.id !== id);
+                saveData();
+                renderTable();
             }
         }
 
-        function updateTableAndStats() {
-            let tbody = document.querySelector("#studentTable tbody");
-            tbody.innerHTML = "";
-            let sorted = [...studentsData].sort((a, b) => b.total - a.total);
-            let totalClassAvg = 0;
-
-            sorted.forEach((s, i) => {
-                s.rank = i + 1;
-                s.remark = s.avg >= 90 ? "Excellent" : s.avg >= 75 ? "Very Good" : s.avg >= 60 ? "Good" : s.avg >= 50 ? "Pass" : "Fail";
-                let rClass = s.avg >= 75 ? "remark-excellent" : s.avg >= 50 ? "remark-good" : "remark-fail";
-                totalClassAvg += s.avg;
-
-                let cells = subjects.map(sub => `<td>${s.scores[sub.id] || 0}</td>`).join('');
-                tbody.innerHTML += `<tr>
-                    <td><b>${s.id}</b></td><td style="text-align:left;"><b>${s.name}</b></td><td>${s.sex}</td>${cells}
-                    <td style="background:#f8fafc;font-weight:bold;">${s.total}</td><td>${s.avg.toFixed(1)}</td>
-                    <td><b>${s.rank}</b></td><td class="${rClass}">${s.remark}</td>
-                    <td><button class="btn-edit" onclick="editStudent('${s.id}')">✏️</button> <button class="btn-delete" onclick="deleteStudent('${s.id}')">🗑️</button></td>
-                </tr>`;
-            });
-
-            localStorage.setItem("schoolResults", JSON.stringify(studentsData));
-            document.getElementById("totalStudents").innerText = studentsData.length;
-            document.getElementById("classAvg").innerText = studentsData.length ? (totalClassAvg / studentsData.length).toFixed(1) : 0;
-        }
-
         function clearAllData() {
-            if (confirm("ሁሉም ዳታ ይጥፋ?")) { studentsData = []; localStorage.removeItem("schoolResults"); updateTableAndStats(); }
-        }
-
-        function exportToCSV() {
-            if (!studentsData.length) return alert("ምንም ዳታ የለም።");
-            let csv = "ID,Name,Sex,Amharic,English,Kaffi,Maths,GenSci,Social,Citizen,CTE,VArt,ICT,Total,Avg,Rank,Remark\n";
-            studentsData.forEach(s => {
-                csv += [s.id, `"${s.name}"`, s.sex, ...subjects.map(sub => s.scores[sub.id] || 0), s.total, s.avg.toFixed(1), s.rank, s.remark].join(",") + "\n";
-            });
-            let a = document.createElement("a");
-            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-            a.download = "Student_Results.csv";
-            a.click();
-        }
-
-        function handleFileUpload(e) {
-            let file = e.target.files[0];
-            if (!file) return;
-            let reader = new FileReader();
-            reader.onload = function(ev) {
-                ev.target.result.split("\n").forEach(line => {
-                    let p = line.trim().split(",");
-                    if (p.length < 12 || p[0].toLowerCase() === "id" || p[0].toLowerCase() === "name") return;
-                    let hasId = p[0].toUpperCase().startsWith("STU-");
-                    let id = hasId ? p[0].trim().toUpperCase() : generateStudentID();
-                    let name = (hasId ? p[1] : p[0]).replace(/"/g, '').trim();
-                    let sex = (hasId ? p[2] : p[1]).trim().toUpperCase();
-                    let start = hasId ? 3 : 2;
-                    let scores = {}, total = 0;
-                    subjects.forEach((sub, idx) => { let v = parseFloat(p[start + idx]) || 0; scores[sub.id] = v; total += v; });
-                    studentsData.push({ id, name, sex, scores, total, avg: total / 10 });
-                });
-                updateTableAndStats();
-                alert("✅ ፋይሉ በተሳካ ሁኔታ ገብቷል!");
-            };
-            reader.readAsText(file);
+            if(confirm('ጥንቃቄ! ሁሉንም የተማሪዎች ዳታ ማጥፋት ይፈልጋሉ?')) {
+                students = [];
+                saveData();
+                renderTable();
+            }
         }
 
         function searchStudentResult() {
-            let id = document.getElementById("searchId").value.trim().toUpperCase();
-            let card = document.getElementById("studentResultCard");
-            let s = studentsData.find(x => x.id === id);
-            card.style.display = "block";
-            if (!s) { card.innerHTML = `<p style="color:red; text-align:center;">❌ በ <b>${id}</b> መለያ የተመዘገበ ተማሪ አልተገኘም።</p>`; return; }
-            let boxes = subjects.map(sub => `<div class="result-item"><span>${sub.name}</span><strong>${s.scores[sub.id] || 0}</strong></div>`).join('');
+            const id = document.getElementById('searchId').value.trim().toUpperCase();
+            const card = document.getElementById('studentResultCard');
+            if(!id) { alert('እባክዎ የተማሪ መለያ ቁጥር (ID) ያስገቡ!'); return; }
+
+            const stu = students.find(s => s.id === id);
+            if(!stu) {
+                card.style.display = 'block';
+                card.innerHTML = `<p style="color:red; text-align:center;">❌ በዚህ መለያ ቁጥር (${id}) የተገኘ ተማሪ የለም።</p>`;
+                return;
+            }
+
+            let gridHTML = '';
+            subjects.forEach(sub => {
+                gridHTML += `<div class="result-item"><span>${sub.name}</span><strong>${stu[sub.key]}</strong></div>`;
+            });
+
+            card.style.display = 'block';
             card.innerHTML = `
-                <h3 style="text-align:center; color:var(--primary);">የ ${s.name} ውጤት</h3>
-                <p style="text-align:center;"><b>ID:</b> ${s.id} | <b>ፆታ:</b> ${s.sex}</p>
-                <div class="result-grid">
-                    ${boxes}
-                    <div class="result-item highlight-box"><span>ጠቅላላ (Total)</span><strong>${s.total} / 1000</strong></div>
-                    <div class="result-item highlight-box"><span>አማካይ (Avg)</span><strong>${s.avg.toFixed(1)}</strong></div>
-                    <div class="result-item highlight-box"><span>ደረጃ (Rank)</span><strong>${s.rank} ኛ</strong></div>
-                    <div class="result-item highlight-box"><span>ውሳኔ</span><strong>${s.remark}</strong></div>
+                <h3 style="margin-top:0; color:var(--primary); text-align:center;">📋 የተማሪ ውጤት ሪፖርት</h3>
+                <p><b>መለያ ቁጥር (ID):</b> ${stu.id}</p>
+                <p><b>ስም:</b> ${stu.name} (${stu.sex === 'M' ? 'ወንድ' : 'ሴት'})</p>
+                <div class="result-grid">${gridHTML}</div>
+                <div class="result-grid" style="margin-top:15px;">
+                    <div class="result-item highlight-box"><span>ጠቅላላ ውጤት</span><strong>${stu.total}</strong></div>
+                    <div class="result-item highlight-box"><span>አማካይ (Average)</span><strong>${stu.avg}</strong></div>
+                    <div class="result-item highlight-box"><span>ደረጃ (Rank)</span><strong>${stu.rank}</strong></div>
                 </div>
-                <button class="btn-print" onclick="window.print()" style="margin-top:15px;">🖨️ ውጤቴን አትም (Print / PDF)</button>`;
+            `;
+        }
+
+        function exportToCSV() {
+            let csvContent = "data:text/csv;charset=utf-8,ID,Name,Sex," + subjects.map(s => s.name).join(",") + ",Total,Avg,Rank\n";
+            students.forEach(stu => {
+                let row = [stu.id, `"${stu.name}"`, stu.sex, ...subjects.map(s => stu[s.key]), stu.total, stu.avg, stu.rank];
+                csvContent += row.join(",") + "\n";
+            });
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "student_results.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const lines = e.target.result.split('\n');
+                for (let i = 1; i < lines.length; i++) {
+                    const cols = lines[i].split(',');
+                    if (cols.length >= 13) {
+                        let stu = {
+                            id: cols[0].trim() || ('STU-' + Math.floor(1000 + Math.random() * 9000)),
+                            name: cols[1].replace(/"/g, '').trim(),
+                            sex: cols[2].trim()
+                        };
+                        subjects.forEach((sub, index) => {
+                            stu[sub.key] = Number(cols[3 + index]) || 0;
+                        });
+                        if(stu.name) students.push(stu);
+                    }
+                }
+                saveData();
+                renderTable();
+                alert('ፋይሉ በተሳካ ሁኔታ ተጭኗል!');
+            };
+            reader.readAsText(file);
         }
     </script>
 </body>
-</html>
