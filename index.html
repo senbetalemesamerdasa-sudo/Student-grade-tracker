@@ -12,17 +12,17 @@
         .tab-btn.active { background: var(--primary); color: white; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
-        .stats, .form-group, .student-search { background: #fff; padding: 15px; margin-bottom: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .box-card { background: #fff; padding: 15px; margin-bottom: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
         .stats { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
         .input-row, .action-buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
         .input-row > *, .action-buttons > * { flex: 1; min-width: 120px; }
         .subject-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 15px; }
-        input, select, button { padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px; width: 100%; }
+        input, select, button { padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px; width: 100%; }
         button { background: var(--secondary); color: white; font-weight: bold; border: none; cursor: pointer; }
-        .btn-edit { background: #3498db; width: auto; padding: 5px 8px; font-size: 12px; }
-        .btn-delete { background: var(--danger); width: auto; padding: 5px 8px; font-size: 12px; }
+        .btn-edit { background: #3498db; width: auto; padding: 6px 10px; font-size: 12px; }
+        .btn-delete { background: var(--danger); width: auto; padding: 6px 10px; font-size: 12px; }
         .btn-cancel { background: #95a5a6; width: auto; padding: 10px 15px; display: none; }
-        .file-upload { background: #8e44ad; color: white; padding: 10px; border-radius: 4px; text-align: center; font-weight: bold; cursor: pointer; font-size: 14px; }
+        .file-upload { background: #8e44ad; color: white; padding: 12px; border-radius: 4px; text-align: center; font-weight: bold; cursor: pointer; font-size: 14px; }
         .file-upload input { display: none; }
         .btn-backup { background: #2980b9; }
         .btn-print { background: #16a085; }
@@ -33,8 +33,8 @@
         .remark-excellent { color: var(--secondary); font-weight: bold; }
         .remark-good { color: var(--warning); font-weight: bold; }
         .remark-fail { color: var(--danger); font-weight: bold; }
-        .student-search { text-align: center; }
-        .student-search input { max-width: 350px; text-align: center; text-transform: uppercase; margin-bottom: 10px; border: 2px solid #cbd5e1; }
+        .center-box { text-align: center; max-width: 400px; margin: 20px auto; }
+        .center-box input { text-align: center; margin-bottom: 10px; border: 2px solid #cbd5e1; font-size: 16px; }
         .result-card { background: #fff; border-radius: 8px; padding: 20px; max-width: 700px; margin: 0 auto; display: none; border-top: 5px solid var(--primary); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
         .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 15px; }
         .result-item { background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0; text-align: center; }
@@ -42,7 +42,7 @@
         .result-item strong { font-size: 18px; color: var(--primary); }
         .highlight-box { background: #e0f2fe; border-color: #bae6fd; }
         @media print {
-            .tabs, .form-group, .student-search, .no-print, .btn-print { display: none !important; }
+            .tabs, .no-print, .btn-print, .center-box { display: none !important; }
             table { min-width: 100%; }
             th:last-child, td:last-child { display: none; }
         }
@@ -50,72 +50,85 @@
 </head>
 <body>
     <div class="tabs">
-        <button id="btnStudentTab" class="tab-btn active" onclick="switchTab('studentTab')">🎓 ተማሪ (Student Portal)</button>
-        <button id="btnAdminTab" class="tab-btn" onclick="switchTab('adminTab')">🔒 አስተዳዳሪ (Tracker)</button>
+        <button id="btnStudentTab" class="tab-btn active" onclick="showTab('studentTab')">🎓 ተማሪ (Student Portal)</button>
+        <button id="btnAdminTab" class="tab-btn" onclick="showTab('adminTab')">🔒 አስተዳዳሪ (Tracker)</button>
     </div>
 
+    <!-- STUDENT TAB -->
     <div id="studentTab" class="tab-content active">
         <h2 style="text-align:center; color:var(--primary);">🎓 የተማሪ ውጤት ማያ (Student Portal)</h2>
-        <div class="student-search">
-            <p>ውጤትዎን ለማየት <b>የተማሪ መለያ ቁጥርዎን (ID)</b> ያስገቡ (ለምሳሌ፡ STU-1001)</p>
-            <input type="text" id="searchId" placeholder="STU-1001" onkeypress="if(event.key==='Enter') searchStudentResult()">
-            <button onclick="searchStudentResult()" style="max-width:350px; margin:0 auto; display:block;">🔍 ውጤት ፈልግ</button>
+        <div class="box-card center-box">
+            <p>ውጤትዎን ለማየት <b>የተማሪ መለያ ቁጥርዎን (ID)</b> ያስገቡ</p>
+            <input type="text" id="searchId" placeholder="ለምሳሌ፡ STU-1002" style="text-transform:uppercase;">
+            <button onclick="searchStudentResult()">🔍 ውጤት ፈልግ</button>
         </div>
         <div id="studentResultCard" class="result-card"></div>
     </div>
 
+    <!-- ADMIN TAB -->
     <div id="adminTab" class="tab-content">
-        <h2 style="color:var(--primary);">📊 Student Result Tracker (Admin)</h2>
-        <div class="stats">
-            <span><strong>ጠቅላላ ተማሪዎች:</strong> <span id="totalStudents">0</span></span>
-            <span><strong>የክፍሉ አማካይ:</strong> <span id="classAvg">0</span></span>
-            <button class="no-print" onclick="clearAllData()" style="background:var(--danger); width:auto; padding:8px 12px; font-size:12px;">🗑️ ሁሉንም አጥፋ</button>
+        <!-- የፓስወርድ መግቢያ ሳጥን (በስልክ 100% የሚሰራ) -->
+        <div id="adminLoginBox" class="box-card center-box">
+            <h3 style="color:var(--primary); margin-top:0;">🔒 የአስተዳዳሪ መግቢያ</h3>
+            <p style="font-size:13px; color:#64748b;">ወደ ውጤት መመዝገቢያው ለመግባት የይለፍ ቃል ያስገቡ (1234)</p>
+            <input type="password" id="adminPassInput" placeholder="የይለፍ ቃል (Password)">
+            <button onclick="checkAdminPassword()">ግባ (Login)</button>
+            <p id="passError" style="color:red; font-size:13px; display:none; margin-top:10px;">❌ የተሳሳተ የይለፍ ቃል! እንደገና ይሞክሩ።</p>
         </div>
 
-        <div class="form-group">
-            <div class="action-buttons">
-                <label class="file-upload">📁 ፋይል ጫን (Import)<input type="file" accept=".csv" onchange="handleFileUpload(event)"></label>
-                <button class="btn-backup" onclick="exportToCSV()">💾 ዳታ አውርድ (Backup)</button>
-                <button class="btn-print" onclick="window.print()">🖨️ አትም (Print / PDF)</button>
+        <!-- ዋናው የአስተዳዳሪ ገጽ (ፓስወርድ ሲገባ የሚከፈት) -->
+        <div id="adminDashboard" style="display:none;">
+            <h2 style="color:var(--primary);">📊 Student Result Tracker (Admin)</h2>
+            <div class="box-card stats">
+                <span><strong>ጠቅላላ ተማሪዎች:</strong> <span id="totalStudents">0</span></span>
+                <span><strong>የክፍሉ አማካይ:</strong> <span id="classAvg">0</span></span>
+                <button class="no-print" onclick="clearAllData()" style="background:var(--danger); width:auto; padding:8px 12px; font-size:12px;">🗑️ ሁሉንም አጥፋ</button>
             </div>
-            <div class="input-row">
-                <input type="text" id="studentName" placeholder="ሙሉ ስም (Full Name)">
-                <select id="studentSex"><option value="M">ወንድ (M)</option><option value="F">ሴት (F)</option></select>
-            </div>
-            <div class="subject-grid">
-                <input type="number" id="sub_amharic" placeholder="አማርኛ">
-                <input type="number" id="sub_english" placeholder="English">
-                <input type="number" id="sub_kaffi" placeholder="Kaffi-Noono">
-                <input type="number" id="sub_maths" placeholder="Maths">
-                <input type="number" id="sub_gensci" placeholder="Gen.Sci">
-                <input type="number" id="sub_social" placeholder="Social Study">
-                <input type="number" id="sub_citizen" placeholder="Citizen Ship">
-                <input type="number" id="sub_cte" placeholder="CTE">
-                <input type="number" id="sub_vart" placeholder="VArt">
-                <input type="number" id="sub_ict" placeholder="ICT">
-            </div>
-            <div style="display:flex; gap:10px;">
-                <button id="submitBtn" onclick="addOrUpdateStudent()">ውጤት መዝገብ (Add)</button>
-                <button id="cancelBtn" class="btn-cancel" onclick="cancelEdit()">ሰርዝ</button>
-            </div>
-        </div>
 
-        <div class="table-container">
-            <table id="studentTable">
-                <thead>
-                    <tr>
-                        <th>ID</th><th>Name</th><th>Sex</th><th>አማርኛ</th><th>Eng</th><th>Kaffi</th><th>Maths</th><th>Gen.Sci</th>
-                        <th>Social</th><th>Citizen</th><th>CTE</th><th>VArt</th><th>ICT</th><th>Total</th><th>Avg</th><th>Rank</th><th>Remark</th><th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
+            <div class="box-card no-print">
+                <div class="action-buttons">
+                    <label class="file-upload">📁 ፋይል ጫን (Import)<input type="file" accept=".csv" onchange="handleFileUpload(event)"></label>
+                    <button class="btn-backup" onclick="exportToCSV()">💾 ዳታ አውርድ (Backup)</button>
+                    <button class="btn-print" onclick="window.print()">🖨️ አትም (Print / PDF)</button>
+                </div>
+                <div class="input-row">
+                    <input type="text" id="studentName" placeholder="ሙሉ ስም (Full Name)">
+                    <select id="studentSex"><option value="M">ወንድ (M)</option><option value="F">ሴት (F)</option></select>
+                </div>
+                <div class="subject-grid">
+                    <input type="number" id="sub_amharic" placeholder="አማርኛ">
+                    <input type="number" id="sub_english" placeholder="English">
+                    <input type="number" id="sub_kaffi" placeholder="Kaffi-Noono">
+                    <input type="number" id="sub_maths" placeholder="Maths">
+                    <input type="number" id="sub_gensci" placeholder="Gen.Sci">
+                    <input type="number" id="sub_social" placeholder="Social Study">
+                    <input type="number" id="sub_citizen" placeholder="Citizen Ship">
+                    <input type="number" id="sub_cte" placeholder="CTE">
+                    <input type="number" id="sub_vart" placeholder="VArt">
+                    <input type="number" id="sub_ict" placeholder="ICT">
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button id="submitBtn" onclick="addOrUpdateStudent()">ውጤት መዝገብ (Add)</button>
+                    <button id="cancelBtn" class="btn-cancel" onclick="cancelEdit()">ሰርዝ</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="studentTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th><th>Name</th><th>Sex</th><th>አማርኛ</th><th>Eng</th><th>Kaffi</th><th>Maths</th><th>Gen.Sci</th>
+                            <th>Social</th><th>Citizen</th><th>CTE</th><th>VArt</th><th>ICT</th><th>Total</th><th>Avg</th><th>Rank</th><th>Remark</th><th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
         </div>
     </div>
 
     <script>
         const ADMIN_PASSWORD = "1234";
-        let isAdminAuthenticated = false;
         const subjects = [
             { id: 'sub_amharic', name: 'አማርኛ' }, { id: 'sub_english', name: 'English' },
             { id: 'sub_kaffi', name: 'Kaffi-Noono' }, { id: 'sub_maths', name: 'Maths' },
@@ -128,35 +141,17 @@
 
         window.onload = updateTableAndStats;
 
-        function switchTab(tabId) {
-            if (tabId === 'adminTab' && !isAdminAuthenticated) {
-                let pass = prompt("🔒 የአስተዳዳሪ የይለፍ ቃል (Password) ያስገቡ፦");
-                if (pass === ADMIN_PASSWORD) isAdminAuthenticated = true;
-                else { if (pass !== null) alert("❌ የተሳሳተ የይለፍ ቃል!"); return; }
-            }
+        function showTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             document.getElementById(tabId).classList.add('active');
             document.getElementById(tabId === 'adminTab' ? 'btnAdminTab' : 'btnStudentTab').classList.add('active');
         }
 
-        function generateStudentID() {
-            let maxId = 1000;
-            studentsData.forEach(s => { let n = parseInt(s.id.replace('STU-', '')); if (n > maxId) maxId = n; });
-            return 'STU-' + (maxId + 1);
-        }
-
-        function addOrUpdateStudent() {
-            let name = document.getElementById("studentName").value.trim();
-            let sex = document.getElementById("studentSex").value;
-            let scores = {}, total = 0;
-            subjects.forEach(sub => {
-                let val = parseFloat(document.getElementById(sub.id).value) || 0;
-                scores[sub.id] = val;
-                total += val;
-            });
-            if (!name) return alert("እባክዎ የተማሪ ስም ያስገቡ!");
-            if (total === 0) return alert("እባክዎ ቢያንስ የአንድ ትምህርት ውጤት ያስገቡ!");
-            let avg = total / subjects.length;
-
-            if (editingId) {
+        function checkAdminPassword() {
+            let pass = document.getElementById("adminPassInput").value;
+            if (pass === ADMIN_PASSWORD) {
+                document.getElementById("adminLoginBox").style.display = "none";
+                document.getElementById("adminDashboard").style.display = "block";
+                document.getElementById("passError").style.display = "none";
+            } else {
